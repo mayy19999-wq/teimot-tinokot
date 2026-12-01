@@ -25,6 +25,10 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16p
 button.ghost{background:transparent;color:var(--accent);padding:6px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .err{color:#A8322A}
+.claim{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.claim .who{flex:1;min-width:0}.claim .who b{display:block}
+.claim button{padding:6px 12px;font-size:.9rem}.claim .no{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.pill{font-size:.8rem;padding:2px 8px;border-radius:99px;background:#EEF3E6;color:#5E7A3A}.pill.r{background:#F6E3D9;color:#A8322A}
 svg text{font-size:10px;fill:var(--muted)}
 a{color:var(--accent)}
 ul{margin:6px 0 0;padding-inline-start:18px}
@@ -52,6 +56,11 @@ ul{margin:6px 0 0;padding-inline-start:18px}
       <div class="stat"><b id="s30">–</b><span>ב-30 הימים האחרונים</span></div>
       <div class="stat"><b id="sTot">–</b><span>סה״כ מאז ההתחלה</span></div>
     </div>
+    <section class="card" style="margin-top:14px">
+      <div class="row"><b>תשלומים בביט (אנדרואיד)</b><span class="note" id="paidN"></span></div>
+      <p class="note">בודקים בביט שהתשלום הגיע, ומאשרים. הגרסה המלאה נפתחת אצלה אוטומטית.</p>
+      <div id="claims" style="margin-top:8px"></div>
+    </section>
     <section class="card" style="margin-top:14px">
       <div class="row"><b>שימוש יומי – 30 ימים</b><span class="note" id="plat"></span></div>
       <div id="chart" style="margin-top:8px"></div>
@@ -110,8 +119,28 @@ async function show() {
     g += `<rect x="${X}" y="${H - 14 - hn}" width="${bw - 4}" height="${hn}" rx="3" fill="#C2502F"/>`;
     if (i % 5 === 0 || i === n - 1) g += `<text x="${X + (bw - 4) / 2}" y="${H - 2}" text-anchor="middle">${x.d.slice(8)}/${x.d.slice(5, 7)}</text>`;
   });
+  loadClaims();
   $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr" role="img" aria-label="שימוש יומי. היום: ${last.users}">${g}</svg>`;
 }
+
+async function loadClaims() {
+  const { data: list, error } = await sb.rpc('teima_admin_claims');
+  if (error) { $('#claims').innerHTML = '<p class="note">התשלומים עוד לא מוכנים (צריך להריץ את teima-bit-unlock.sql ב-Supabase).</p>'; return; }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('#paidN').textContent = 'שילמו: ' + list.filter(x => x.status === 'approved').length;
+  $('#claims').innerHTML = list.length ? list.map(x => `<div class="claim"><div class="who"><b>${esc(x.payer)}</b><span class="note">${when(x.created_at)} · ${x.device.slice(0, 6)}</span></div>` +
+    (x.status === 'pending' ? `<button data-ok="${x.device}">אישור</button><button class="no" data-no="${x.device}">דחייה</button>` :
+     `<span class="pill${x.status === 'rejected' ? ' r' : ''}">${x.status === 'approved' ? 'אושר' : 'נדחה'}</span>`) + `</div>`).join('') :
+    '<p class="note">עוד אין בקשות.</p>';
+}
+$('#claims').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ok],[data-no]'); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc('teima_admin_set', { d: b.dataset.ok || b.dataset.no, s: b.dataset.ok ? 'approved' : 'rejected' });
+  if (error) { b.disabled = false; alert('לא הצליח. נסי שוב.'); return; }
+  loadClaims();
+});
 
 $('#f').addEventListener('submit', async e => {
   e.preventDefault(); $('#msg').textContent = '';

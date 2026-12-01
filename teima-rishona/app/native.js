@@ -10,6 +10,35 @@
   var WEB = !NATIVE && !!window.TR_WEB;
   var GATED = NATIVE || WEB;
   var SUPPORT = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html';
+  // web: full version by Bit payment, approved by the admin (Supabase, same project as פיהוק)
+  var SB_URL = 'https://vlchziwzxoaltnbbhxro.supabase.co';
+  var SB_KEY = 'sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr';
+  var WEB_PRICE = '50 ₪';
+  var BIT_PHONE = '053-828-6846';
+  function webId() {
+    var id = null;
+    try { id = localStorage.getItem('trDev'); } catch (e) {}
+    if (!id) {
+      id = ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').slice(0, 24);
+      try { localStorage.setItem('trDev', id); } catch (e) {}
+    }
+    return id;
+  }
+  function sbRpc(fn, body) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('rpc ' + r.status); return r.json(); });
+  }
+  function webCheck() {
+    if (!WEB) return;
+    sbRpc('teima_status', { d: webId() }).then(function (st) {
+      TR.claim = st || null;
+      if (st === 'approved' && !TR.full) {
+        TR.full = true;
+        try { localStorage.setItem('tr-full', '1'); } catch (e) {}
+        closePaywall(); rerender(); toast('הגרסה המלאה נפתחה. תודה!');
+      }
+    }).catch(function () {});
+  }
   var PRODUCT = 'Teima_rishona_full';
   var FULL_KEY = 'tr-full';
   var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet', 'babysoup', 'avobanana', 'semopear', 'bakedapple'];
@@ -53,6 +82,11 @@
     var s = document.createElement('script');
     s.textContent = src ? src.textContent : '';
     document.body.appendChild(s);
+    if (WEB) {
+      try { TR.full = localStorage.getItem('tr-full') === '1'; } catch (e) {}
+      webCheck();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && !TR.full) webCheck(); });
+    }
     if (NATIVE) {
       checkPurchase();
       loadPrice();
@@ -95,10 +129,12 @@
           "<p style='margin:0'>תודה! כל האפשרויות באפליקציה פתוחות לך.</p></section>";
       }
       if (WEB) {
-        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3></div>" +
-          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li></ul>" +
-          "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p></section>";
+        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + WEB_PRICE + " · תשלום חד-פעמי</span></div>" +
+          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li>" +
+          "<li>תשלום אחד בביט, בלי מנוי.</li></ul>" +
+          (TR.claim === 'pending' ? "<p class='note' style='margin:0'>הבקשה שלך התקבלה. אחרי אישור התשלום הגרסה המלאה תיפתח כאן אוטומטית.</p>" :
+          "<button class='btn' type='button' data-tr='paywall'>לפתיחת הגרסה המלאה</button>") + "</section>";
       }
       return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
         "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
@@ -118,8 +154,7 @@
         "<div class='sheet-head'><h2 id='tr-pw-t'>הגרסה המלאה</h2><button class='x' type='button' data-tr-close aria-label='סגירה'>×</button></div>" +
         "<p style='margin:0'>" + (WEB ? (TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים." : "האפשרות הזאת שייכת לגרסה המלאה.") : TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים. כדי להמשיך לרשום, פותחים את הגרסה המלאה פעם אחת, והיא שלכם לתמיד." : "האפשרות הזאת שייכת לגרסה המלאה. פותחים אותה פעם אחת, והיא שלכם לתמיד.") + "</p>" +
         "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
-        (WEB ? "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p>" +
-               "<button class='btn ghost' type='button' data-tr-close>הבנתי</button><p class='note' style='margin:0'>" :
+        (WEB ? webPay() + "<p class='note' style='margin:0'>" :
         "<button class='btn' type='button' data-tr='buy'>לפתיחה ב-" + esc(TR.price) + "</button>" +
         "<button class='btn ghost' type='button' data-tr='restore'>כבר קניתי – שחזור רכישה</button>" +
         "<p class='note' style='margin:0'>תשלום חד-פעמי דרך Apple, בלי מנוי ובלי חיובים חוזרים. ") +
@@ -208,12 +243,42 @@
     } catch (e) {}
   }
 
+  function webPay() {
+    if (TR.claim === 'pending') {
+      return "<div class='box tip'><b>הבקשה התקבלה.</b> אחרי שנאשר את התשלום, הגרסה המלאה תיפתח כאן אוטומטית. אפשר לסגור ולהמשיך להשתמש באפליקציה.</div>" +
+        "<button class='btn ghost' type='button' data-tr-close>סגירה</button>";
+    }
+    return "<p style='margin:0'><b>" + WEB_PRICE + ", תשלום חד-פעמי בביט.</b></p>" +
+      "<ol class='clean'><li>משלמים " + WEB_PRICE + " בביט למספר <b dir='ltr' style='unicode-bidi:isolate'>" + BIT_PHONE + "</b> " +
+      "<button class='btn ghost' type='button' data-tr='copy' style='padding:2px 6px;display:inline'>העתקת המספר</button></li>" +
+      "<li>כותבים כאן את השם שמופיע בתשלום בביט, ולוחצים \"שילמתי\".</li>" +
+      "<li>אחרי אישור התשלום, הגרסה המלאה נפתחת בטלפון הזה.</li></ol>" +
+      (TR.claim === 'rejected' ? "<p class='note' style='margin:0;color:var(--danger,#A8322A)'>לא מצאנו תשלום שמתאים לבקשה הקודמת. אפשר לבדוק את השם ולשלוח שוב.</p>" : "") +
+      "<label class='when' for='tr-payer'>השם בתשלום בביט<input id='tr-payer' maxlength='60' autocomplete='name' placeholder='למשל: נועה כהן'></label>" +
+      "<button class='btn' type='button' data-tr='claim'>שילמתי</button>";
+  }
+  function webClaim() {
+    var inp = document.getElementById('tr-payer'), payer = inp ? inp.value.trim() : '';
+    if (payer.length < 2) { toast('כתבו את השם שמופיע בתשלום'); if (inp) inp.focus(); return; }
+    if (TR.busy) return; TR.busy = true;
+    sbRpc('teima_claim', { d: webId(), payer: payer })
+      .then(function (st) { TR.claim = st || 'pending'; if (st === 'approved') { webCheck(); return; } TR.paywall(); rerender(); toast('הבקשה נשלחה'); })
+      .catch(function () { toast('אין חיבור כרגע. נסו שוב בעוד רגע.'); })
+      .then(function () { TR.busy = false; });
+  }
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-tr],[data-tr-close]');
     if (!el) return;
     if (el.hasAttribute('data-tr-close')) { closePaywall(); return; }
     if (el.getAttribute('data-tr') === 'buy') TR.buy();
     if (el.getAttribute('data-tr') === 'restore') TR.restore();
+    if (el.getAttribute('data-tr') === 'paywall') { TR.why = ''; TR.paywall(); }
+    if (el.getAttribute('data-tr') === 'claim') webClaim();
+    if (el.getAttribute('data-tr') === 'copy') {
+      var n = BIT_PHONE.replace(/-/g, '');
+      try { navigator.clipboard.writeText(n).then(function () { toast('המספר הועתק'); }, function () { toast(n); }); } catch (x) { toast(n); }
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePaywall(); });
 
