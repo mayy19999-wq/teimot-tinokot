@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>טעימה ראשונה – ניהול</title>
+<style>
+:root{--bg:#FBF7EC;--card:#fff;--ink:#2B2620;--muted:#7A7064;--line:#E9E1CF;--accent:#C2502F;--soft:#F6E3D9;--web:#5E7A3A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.4rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+form{display:flex;flex-direction:column;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:left}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);padding:6px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.err{color:#A8322A}
+svg text{font-size:10px;fill:var(--muted)}
+a{color:var(--accent)}
+ul{margin:6px 0 0;padding-inline-start:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1>טעימה ראשונה – ניהול</h1><button class="ghost" id="out" hidden>יציאה</button></div>
+
+  <section class="card" id="login">
+    <form id="f">
+      <p class="note">כניסה עם חשבון המנהלת של פיהוק.</p>
+      <label>מייל<input id="em" type="email" autocomplete="username" required></label>
+      <label>סיסמה<input id="pw" type="password" autocomplete="current-password" required></label>
+      <div id="ts"></div>
+      <button type="submit">כניסה</button>
+      <p class="note err" id="msg"></p>
+    </form>
+  </section>
+
+  <div id="dash" hidden>
+    <div class="stats">
+      <div class="stat"><b id="sToday">–</b><span>משתמשות היום</span></div>
+      <div class="stat"><b id="s7">–</b><span>ב-7 הימים האחרונים</span></div>
+      <div class="stat"><b id="s30">–</b><span>ב-30 הימים האחרונים</span></div>
+      <div class="stat"><b id="sTot">–</b><span>סה״כ מאז ההתחלה</span></div>
+    </div>
+    <section class="card" style="margin-top:14px">
+      <div class="row"><b>שימוש יומי – 30 ימים</b><span class="note" id="plat"></span></div>
+      <div id="chart" style="margin-top:8px"></div>
+      <p class="note">עמודה = כמה טלפונים פתחו את האפליקציה באותו יום. החלק הכהה = טלפונים חדשים.</p>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <b>מה נספר כאן</b>
+      <ul class="note">
+        <li>גרסת האתר (אנדרואיד וכל דפדפן): כל טלפון נספר פעם ביום, לפי מזהה אקראי בלבד – בלי שם, מייל או נתוני תינוק.</li>
+        <li>אייפון: ההורדות, הרכישות והשימוש נמצאים ב-<a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect → Analytics</a> ובאפליקציית App Store Connect בטלפון.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const sb = createClient('https://vlchziwzxoaltnbbhxro.supabase.co', 'sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr');
+const $ = s => document.querySelector(s);
+const PL = { web: 'דפדפן', android: 'אנדרואיד', ios: 'אייפון' };
+
+// security check (Cloudflare Turnstile) through פיהוק's captcha page, like the iPhone app
+const TS = { el: null, token: null };
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.pihukTs || e.origin !== 'https://pihuk.netlify.app' || !TS.el || e.source !== TS.el.contentWindow) return;
+  if (d.token) TS.token = d.token; if (d.expired) TS.token = null;
+  if (d.show) TS.el.style.height = '72px'; if (d.hide || d.token) TS.el.style.height = '0';
+});
+function tsFrame() {
+  if (TS.el) TS.el.remove();
+  TS.token = null; TS.el = document.createElement('iframe');
+  TS.el.src = 'https://pihuk.netlify.app/captcha.html'; TS.el.title = 'בדיקת אבטחה';
+  TS.el.style.cssText = 'border:0;width:310px;max-width:100%;height:0;display:block;margin:0 auto';
+  $('#ts').appendChild(TS.el);
+}
+async function tsToken() { for (let i = 0; i < 150 && !TS.token; i++) await new Promise(r => setTimeout(r, 100)); return TS.token || undefined; }
+
+async function show() {
+  const { data: { session } } = await sb.auth.getSession();
+  $('#login').hidden = !!session; $('#dash').hidden = !session; $('#out').hidden = !session;
+  if (!session) { if (!TS.el) tsFrame(); return; }
+  const { data: d, error } = await sb.rpc('teima_dashboard', { n: 30 });
+  if (error || !d) {
+    $('#dash').hidden = true; $('#login').hidden = false;
+    $('#msg').textContent = /not_admin/.test(error?.message || '') ? 'החשבון הזה אינו חשבון מנהלת.' : 'לוח הבקרה עוד לא מוכן (צריך להריץ את teima-usage.sql ב-Supabase).';
+    return;
+  }
+  const last = d.daily[d.daily.length - 1] || { users: 0 };
+  $('#sToday').textContent = last.users; $('#s7').textContent = d.active_7d; $('#s30').textContent = d.active_30d; $('#sTot').textContent = d.total;
+  $('#plat').textContent = Object.entries(d.by_platform || {}).map(([k, v]) => (PL[k] || k) + ': ' + v).join(' · ');
+  const W = 680, H = 160, n = d.daily.length, max = Math.max(1, ...d.daily.map(x => x.users)), bw = W / n;
+  let g = '';
+  d.daily.forEach((x, i) => {
+    const h = x.users / max * (H - 24), hn = x.new / max * (H - 24), X = i * bw + 2;
+    g += `<rect x="${X}" y="${H - 14 - h}" width="${bw - 4}" height="${h}" rx="3" fill="#E7B9A3"><title>${x.d}: ${x.users} (${x.new} חדשות)</title></rect>`;
+    g += `<rect x="${X}" y="${H - 14 - hn}" width="${bw - 4}" height="${hn}" rx="3" fill="#C2502F"/>`;
+    if (i % 5 === 0 || i === n - 1) g += `<text x="${X + (bw - 4) / 2}" y="${H - 2}" text-anchor="middle">${x.d.slice(8)}/${x.d.slice(5, 7)}</text>`;
+  });
+  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr" role="img" aria-label="שימוש יומי. היום: ${last.users}">${g}</svg>`;
+}
+
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault(); $('#msg').textContent = '';
+  $('#msg').textContent = 'נכנסים…';
+  const captchaToken = await tsToken();
+  const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value, options: { captchaToken } });
+  tsFrame();
+  if (error) { $('#msg').textContent = 'הכניסה לא הצליחה. בדקי את המייל והסיסמה.'; return; }
+  show();
+});
+$('#out').addEventListener('click', async () => { await sb.auth.signOut(); show(); });
+show();
+</script>
+</body>
+</html>

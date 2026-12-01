@@ -1,0 +1,990 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+input,select,textarea{font-size:max(16px,1em)}
+.list .row.combo .t span,.list .row.combo .t b{white-space:normal;overflow:visible;text-overflow:clip}
+</style><meta name="theme-color" content="#FBF7EC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="טעימה ראשונה">
+</head><body>
+<title>טעימה ראשונה</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: phone-first app shell — sticky header, one scrolling view, fixed bottom tab bar, bottom sheet for a food card */
+:root{
+  --bg:#EFE9DD; --surface:#FAF6EE; --ink:#2E2A22; --muted:#6E6556; --line:#E0D6C3;
+  --leaf:#5E7A3A; --leaf-soft:#E5E9D2; --plum:#B0583A; --plum-soft:#F4E0D3;
+  --warn:#9A6A12; --warn-soft:#F5E8C8; --danger:#A8322A; --danger-soft:#F6DCD6; --ok:#5E7A3A;
+  --c-veg:#5E7A3A; --c-fruit:#C47A2E; --c-grain:#AE893C; --c-protein:#9A5B45; --c-dairy:#6A8296; --c-allergen:#A8322A;
+  --display:"Playpen Sans Hebrew","Heebo",system-ui,sans-serif;
+  --body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r:18px; --plate:#EADFCB;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --plate:#3A342A; --bg:#1C1914; --surface:#26221B; --ink:#EEE7DA; --muted:#ADA391; --line:#3A342A;
+  --leaf:#A9C07E; --leaf-soft:#2F3523; --plum:#E59B74; --plum-soft:#3E2A20;
+  --warn:#E2B45A; --warn-soft:#3B3020; --danger:#EE8A7E; --danger-soft:#40211D; --ok:#A9C07E;
+  --c-veg:#A9C07E; --c-fruit:#E8A462; --c-grain:#D8B66A; --c-protein:#D29A82; --c-dairy:#9FB4C6; --c-allergen:#EE8A7E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --plate:#3A342A; --bg:#1C1914; --surface:#26221B; --ink:#EEE7DA; --muted:#ADA391; --line:#3A342A;
+  --leaf:#A9C07E; --leaf-soft:#2F3523; --plum:#E59B74; --plum-soft:#3E2A20;
+  --warn:#E2B45A; --warn-soft:#3B3020; --danger:#EE8A7E; --danger-soft:#40211D; --ok:#A9C07E;
+  --c-veg:#A9C07E; --c-fruit:#E8A462; --c-grain:#D8B66A; --c-protein:#D29A82; --c-dairy:#9FB4C6; --c-allergen:#EE8A7E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;direction:rtl;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;line-height:1.25}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 110px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--plum);display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)}
+.logo svg{width:20px;height:20px}
+.brand h1{font-size:1.45rem;color:var(--leaf)}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;font-weight:600}
+.view{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sample{background:var(--plum-soft);border:1px dashed var(--plum);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.95rem}
+.sample b{color:var(--plum)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--leaf);color:#fff}
+:root:not([data-theme="light"]) .btn{color:#0F1A14}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .btn{color:#fff}}
+:root[data-theme="light"] .btn{color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.plum{background:var(--plum)}
+.hero{display:flex;flex-direction:column;gap:8px;background:var(--leaf-soft);border-color:transparent;padding:20px}
+.hero .age{font-size:.95rem;color:var(--muted)}
+.hero h2{font-size:1.6rem}
+.stage{display:inline-flex;align-self:flex-start;background:var(--leaf-soft);color:var(--leaf);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px}
+.stat .n{font-family:var(--display);color:var(--leaf);font-size:2rem;font-variant-numeric:tabular-nums;line-height:1}
+.stat .l{color:var(--muted);font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.stat.al .bar i{background:var(--plum)}
+.stat.al .n{color:var(--plum)}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-title h3{font-size:1.15rem}
+.sec-title a,.link{color:var(--plum);font-weight:700;background:none;border:0;padding:0;font-size:.95rem}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:right}
+.row:last-child{border-bottom:0}
+.dot{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--plate);box-shadow:inset 0 0 0 3px var(--surface),0 0 0 1px var(--line)}
+.dot svg{width:68%;height:68%;display:block}
+:root:not([data-theme="light"]) .dot{color:#101512}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .dot{color:#fff}}
+:root[data-theme="light"] .dot{color:#fff}
+.row .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .t b{font-weight:700}
+.row .t span{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tag.al{background:var(--danger-soft);color:var(--danger)}
+.tag.ch{background:var(--warn-soft);color:var(--warn)}
+.tag.age{background:var(--plum-soft);color:var(--plum)}
+.tag.done{background:var(--leaf-soft);color:var(--leaf)}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filters button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.92rem}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.food{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;text-align:right;position:relative}
+.food .top{display:flex;align-items:center;gap:10px;flex-direction:column}
+.food{align-items:center;text-align:center}
+.food .dot{width:84px;height:84px}
+.food .tags{justify-content:center}
+.food .top b{font-size:1.02rem}
+.food.tried{border-color:var(--leaf)}
+.food .check{position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--leaf);display:grid;place-items:center}
+.food .check svg{width:13px;height:13px}
+.al-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.al-row:last-child{border-bottom:0}
+.al-row .t{flex:1;min-width:0}
+.pips{display:flex;gap:4px}
+.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--plum)}
+.pips i.on{background:var(--plum)}
+.status{font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.status.s0{background:var(--line);color:var(--muted)}
+.status.s1{background:var(--warn-soft);color:var(--warn)}
+.status.s2{background:var(--leaf-soft);color:var(--leaf)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}
+.tl .when{font-family:var(--display);color:var(--plum);font-size:1.05rem}
+.tl.now{background:var(--leaf-soft);border-radius:12px;padding:14px 12px;margin-inline:-12px;border-bottom-color:transparent}
+.tl h4{margin:0 0 4px;font-size:1.02rem}
+.tl p{margin:0;color:var(--muted)}
+ul.clean{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.notice{background:var(--warn-soft);color:var(--ink);border-radius:var(--r);padding:14px;font-size:.92rem}
+.notice b{color:var(--warn)}
+.note{font-size:.85rem;color:var(--muted)}
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{background:none;border:0;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.8rem;font-weight:700;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{color:var(--leaf)}
+.scrim{position:fixed;inset:0;background:rgba(10,15,12,.45);z-index:20}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:21;background:var(--surface);border-radius:22px 22px 0 0;max-height:88vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet .in{max-width:560px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:10px 0;display:flex;flex-direction:column;gap:14px}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 2px}
+.sheet-head{display:flex;align-items:center;gap:12px}
+.art{background:var(--plate);border-radius:18px;display:grid;place-items:center;padding:14px}
+.art svg{width:130px;height:130px;display:block}
+.fig{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);text-align:center}
+.fig svg{width:56px;height:56px;background:var(--plate);border-radius:50%;padding:9px;display:block}
+.sheet-head h2{font-size:1.5rem}
+.x{margin-inline-start:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.2rem;line-height:1}
+.serve{display:flex;flex-direction:column;gap:8px}
+.serve .s{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.serve .s.cur{border-color:var(--leaf);background:var(--leaf-soft)}
+.serve .s h4{margin:0 0 4px;font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
+.serve .s h4 em{font-style:normal;font-size:.78rem;color:var(--leaf);font-weight:800}
+.serve .s p{margin:0}
+.box{border-radius:12px;padding:12px;font-size:.95rem}
+.box.ch{background:var(--warn-soft)}
+.box.ch b{color:var(--warn)}
+.box.al{background:var(--danger-soft)}
+.box.al b{color:var(--danger)}
+.box.no{background:var(--danger-soft);border:1px solid var(--danger)}
+.box.no b{color:var(--danger)}
+.log{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.reacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reacts button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 4px;font-weight:700}
+.reacts button[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+label.chk{display:flex;align-items:center;gap:8px;font-size:.95rem}
+label.chk input{width:20px;height:20px;accent-color:var(--danger)}
+.history{display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.history div{display:flex;justify-content:space-between;gap:8px;color:var(--muted)}
+.history div b{color:var(--ink);font-weight:600}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.form input{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+.cal em{font-style:normal;font-size:.8rem;color:var(--muted);font-weight:700}
+.cal button{position:relative;aspect-ratio:1;border:0;background:none;border-radius:50%;font-variant-numeric:tabular-nums;font-weight:600;padding:0}
+.cal button.has{background:var(--leaf-soft);color:var(--leaf)}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--plum)}
+.cal button.sel{background:var(--leaf);color:var(--surface)}
+.cal button i{position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+@media (prefers-reduced-motion: no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+.pairs{display:flex;flex-direction:column;gap:10px}
+.pair-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pair-row button{background:none;border:1px solid var(--line);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:.92rem;min-width:0}
+.pair-row .dot{width:56px;height:56px}
+.pair-row em{font-style:normal;font-weight:500;font-size:.72rem;color:var(--muted)}
+/* palette: white and clean with one accent */
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--plate:#F6F3EE;--ink:#1E1E1C;--muted:#6B6964;--line:#ECE9E4;--leaf:#E5532D;--leaf-soft:#FDEBE4;--plum:#1E1E1C;--plum-soft:#F4F2EE;--ok:#E5532D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161514;--surface:#1F1E1C;--plate:#2B2926;--ink:#F2F0EC;--muted:#A6A29B;--line:#33312D;--leaf:#FF8A63;--leaf-soft:#3A2219;--plum:#F2F0EC;--plum-soft:#2B2926;--ok:#FF8A63}}
+:root[data-theme="dark"]{--bg:#161514;--surface:#1F1E1C;--plate:#2B2926;--ink:#F2F0EC;--muted:#A6A29B;--line:#33312D;--leaf:#FF8A63;--leaf-soft:#3A2219;--plum:#F2F0EC;--plum-soft:#2B2926;--ok:#FF8A63}
+nav.tabs button[data-tab="foods"]{order:1}
+nav.tabs button[data-tab="home"]{order:2}
+nav.tabs button[data-tab="allergens"]{order:3}
+nav.tabs button[data-tab="guide"]{order:4}
+.stat .n{font-weight:700}
+.food b{font-weight:700}
+nav.tabs .in{grid-template-columns:repeat(5,1fr)}
+nav.tabs button{font-size:.74rem}
+nav.tabs button[data-tab="meals"]{order:2}
+nav.tabs button[data-tab="home"]{order:3}
+nav.tabs button[data-tab="allergens"]{order:4}
+nav.tabs button[data-tab="guide"]{order:5}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate div{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column}
+.rate em{font-style:normal;font-size:.75rem;color:var(--muted)}
+.rate .hi{background:var(--danger-soft);border-color:transparent}.rate .hi b{color:var(--danger)}
+.rate .mid{background:var(--warn-soft);border-color:transparent}.rate .mid b{color:var(--warn)}
+.rate .good{background:var(--leaf-soft);border-color:transparent}.rate .good b{color:var(--leaf)}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.rec .tags{justify-content:center}
+.rec-art{display:flex}
+.rec-art .dot{width:54px;height:54px;margin-inline-start:-12px}
+.rec-art .dot:first-child{margin-inline-start:0}
+.art.rec-hero{display:flex;gap:10px;justify-content:center}
+.rec-hero .dot{width:72px;height:72px;background:var(--surface)}
+.rec-hero .dot svg{width:68%;height:68%}
+.box.tip{background:var(--plate)}
+.plan{display:flex;flex-direction:column;gap:12px}
+ol.clean{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.course{display:flex;flex-direction:column;gap:10px}
+.stg{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stg.now{border-color:var(--leaf)}
+.stg-h{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px;text-align:right}
+.stg-h .num{width:30px;height:30px;flex:none;border-radius:50%;background:var(--plate);display:grid;place-items:center;font-weight:800}
+.stg.now .num{background:var(--leaf);color:var(--surface)}
+.stg-h .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.stg-h .t span{font-size:.85rem;color:var(--muted)}
+.stg-h .cnt{font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.stg-b{padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}
+.stg-b p{margin:0}
+.chk{display:flex;gap:10px;align-items:flex-start;background:none;border:0;padding:6px 0;text-align:right;width:100%}
+.chk i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);margin-top:2px}
+.chk.on i{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 3px var(--surface)}
+.chk.on span{color:var(--muted)}
+.sub{margin-top:6px}
+.frow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.frow button{flex:none;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;font-weight:600;width:74px;padding:0;text-align:center}
+.frow .dot{width:54px;height:54px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.remind{display:flex;align-items:center;gap:12px;background:var(--leaf-soft);border-radius:var(--r);padding:12px 14px}
+.remind .bell{width:38px;height:38px;flex:none;border-radius:50%;background:var(--leaf);color:var(--surface);display:grid;place-items:center}
+.remind .bell svg{width:20px;height:20px}
+.remind .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.remind .t span{font-size:.88rem;color:var(--muted)}
+.remind .btn{padding:8px 14px;flex:none}
+.remind.ok{background:var(--plate)}
+.remind.ok .bell{background:var(--ink)}
+.disc{font-size:.78rem;color:var(--muted);margin:4px 0 0;border-top:1px solid var(--line);padding-top:10px}
+/* polish pass: readable accent, press feedback, 3-column library with category headers, calendar months, dated logging */
+:root{--leaf:#C23D1A;--ok:#C23D1A;--warn:#7A5308}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+header.top{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+button{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
+.btn:active,.food:active,.rec:active,.chip-btn:active,.filters button:active,.pair-row button:active,.reacts button:active,.cal-nav button:active{transform:scale(.96)}
+.row:active{background:var(--plate)}
+.btn{min-height:46px;padding:11px 18px;border-radius:14px}
+.remind .btn{min-height:40px;padding:8px 14px}
+.chip-btn{min-height:40px;padding:6px 14px}
+.filters{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.filters::-webkit-scrollbar,.frow::-webkit-scrollbar{display:none}
+.frow{scrollbar-width:none}
+.filters button{min-height:40px}
+.search input{min-height:48px;border-radius:14px;background:var(--plate);border-color:transparent;padding-inline:16px}
+.search input:focus{outline:none;border-color:var(--leaf);background:var(--surface)}
+.count{margin:0;font-size:.85rem;color:var(--muted)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.grid .empty{grid-column:1/-1}
+.cat-h{grid-column:1/-1;font-size:1.08rem;margin-top:12px;display:flex;align-items:center;gap:10px}
+.cat-h:first-child{margin-top:0}
+.cat-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.cat-h small{font:500 .8rem var(--body);color:var(--muted)}
+.food{padding:12px 6px 10px;gap:6px;border-radius:16px;min-width:0}
+.food .dot{width:68px;height:68px}
+.food .top{gap:8px;min-width:0;max-width:100%}
+.food .top b{font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.food .tags{gap:4px}
+.food .tag{font-size:.68rem;padding:2px 7px}
+.food .check{top:7px;left:7px;width:20px;height:20px}
+nav.tabs{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+nav.tabs button{padding:6px 0 8px;gap:1px;min-height:54px}
+nav.tabs button svg{box-sizing:border-box;width:56px;height:30px;padding:3px 16px;border-radius:99px;transition:background-color .15s ease}
+nav.tabs button[aria-current="page"] svg{background:var(--leaf-soft)}
+.sheet{overscroll-behavior:contain;box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+.x{width:40px;height:40px;flex:none}
+.sheet-head>div{min-width:0}
+.sec-title{align-items:center}
+.cal-nav{display:flex;align-items:center;gap:4px;font-size:.92rem}
+.cal-nav b{min-width:92px;text-align:center;font-weight:600}
+.cal-nav button{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0}
+.cal-nav button svg{width:16px;height:16px}
+.cal-nav button[disabled]{opacity:.35;cursor:default}
+.when{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.when input{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;min-height:44px}
+.reacts button{min-height:48px}
+.history div{align-items:center;gap:12px}
+.history div span{flex:1}
+.del{border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:600;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.del.sure{color:var(--danger);text-decoration:none}
+.stats{grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px 10px;gap:4px;text-align:right;min-width:0}
+button.stat{align-items:stretch}
+.stat .n{font-size:1.55rem}
+.stat .l{font-size:.8rem;line-height:1.25}
+.chal{display:flex;flex-direction:column;gap:12px}
+.chal-n{display:flex;align-items:baseline;gap:8px}
+.chal-n b{font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--leaf);font-variant-numeric:tabular-nums}
+.chal-n span{color:var(--muted);font-size:.92rem}
+.bar.big{height:12px;position:relative}
+.bar.big u{position:absolute;top:0;width:2px;height:100%;background:var(--surface);text-decoration:none}
+.chal-c{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.chal-c span{background:var(--plate);border-radius:10px;padding:6px 10px;font-size:.82rem;color:var(--muted);display:flex;align-items:baseline;gap:6px;min-width:0}
+.chal-c b{color:var(--ink);font-size:1rem;font-variant-numeric:tabular-nums}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.marks button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:700;font-size:.92rem}
+.marks svg{width:18px;height:18px;color:var(--muted)}
+.marks button[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+.marks button[aria-pressed="true"] svg{color:var(--leaf)}
+.mk{position:absolute;top:7px;right:7px;width:20px;height:20px;color:var(--leaf);display:grid;place-items:center}
+.mk svg{width:16px;height:16px}
+.mk.w{color:var(--muted)}
+.search .chip-btn{flex:none;border-radius:14px;min-height:48px;white-space:nowrap}
+.chip-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.food.sel{border-color:var(--leaf);background:var(--leaf-soft);box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.mbar{position:fixed;inset:auto 0 calc(64px + env(safe-area-inset-bottom,0px)) 0;z-index:7;margin:0 auto;max-width:528px;width:calc(100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px;padding-inline-start:16px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.mbar .btn{min-height:40px;padding:8px 18px}
+.mbar .btn[disabled]{opacity:.45}
+.mlist{display:flex;flex-direction:column;gap:12px}
+.mrow{display:grid;grid-template-columns:40px 1fr;gap:8px 10px;align-items:center}
+.mrow .dot{width:40px;height:40px}
+.mini{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini button{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-weight:600;font-size:.88rem}
+.mini button[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+.rec-grid .empty{grid-column:1/-1}
+.btn.ghost{color:var(--ink)!important;background:var(--surface)}
+.form select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;min-height:46px;font:inherit;color:inherit}
+#rep{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--plate);color:var(--ink);font:inherit;font-size:.9rem;line-height:1.5;resize:none;direction:rtl}
+.list .status{flex:none}
+.sample{border:0;background:var(--plate)}
+.stat .n small{font-family:var(--body);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.scrim{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}}.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}}
+@media (prefers-reduced-motion:reduce){button,nav.tabs button svg{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18"/><path d="M17 3c-1.7 1.2-2 4-2 6s1 3 2 3v9"/></svg></div>
+      <h1>טעימה ראשונה</h1>
+    </div>
+    <button class="chip-btn" id="profileBtn" type="button">פרופיל התינוק</button>
+  </header>
+  <main id="app" class="view"></main>
+</div>
+
+<nav class="tabs" aria-label="ניווט ראשי"><div class="in">
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>יומן</button>
+  <button type="button" data-tab="foods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 5c0-1.5 1-3 3-3"/></svg>מאכלים</button>
+  <button type="button" data-tab="allergens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>אלרגנים</button>
+  <button type="button" data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h7"/></svg>הדרכה</button>
+  <button type="button" data-tab="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 5v3M12 4v4M15 5v3"/></svg>ארוחות</button>
+</div></nav>
+
+<div id="layer"></div>
+
+<script>window.TR_WEB=true;if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));(function(){try{var t=new Date(),m=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(localStorage.getItem("trPingDay")===m)return;var id=localStorage.getItem("trDev");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,24);localStorage.setItem("trDev",id)}fetch("https://vlchziwzxoaltnbbhxro.supabase.co/rest/v1/rpc/teima_ping",{method:"POST",headers:{apikey:"sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr","Content-Type":"application/json"},body:JSON.stringify({d:id,p:/Android/i.test(navigator.userAgent)?"android":"web"})}).then(function(r){if(r.ok)localStorage.setItem("trPingDay",m)}).catch(function(){})}catch(e){}})();</script>
+<script src="native.js"></script>
+<script type="text/plain" id="tr-main">
+(function(){
+document.documentElement.lang="he";document.documentElement.dir="rtl";
+const CAT={veg:{n:"ירקות",c:"var(--c-veg)"},fruit:{n:"פירות",c:"var(--c-fruit)"},grain:{n:"דגנים",c:"var(--c-grain)"},protein:{n:"חלבונים",c:"var(--c-protein)"},dairy:{n:"מוצרי חלב",c:"var(--c-dairy)"},allergen:{n:"אלרגנים נפוצים",c:"var(--c-allergen)"}};
+const ALLERGENS=[
+ {id:"milk",n:"חלב פרה",d:"יוגורט, גבינה לבנה, קוטג׳"},
+ {id:"egg",n:"ביצה",d:"מבושלת היטב בלבד"},
+ {id:"peanut",n:"בוטנים",d:"עדיף חמאת בוטנים מדוללת. אפשר גם במבה"},
+ {id:"sesame",n:"שומשום",d:"טחינה, חומוס"},
+ {id:"nuts",n:"אגוזים ושקדים",d:"טחונים דק בלבד"},
+ {id:"fish",n:"דגים",d:"בלי עצמות"},
+ {id:"wheat",n:"חיטה",d:"לחם, פסטה, פתיתים"},
+ {id:"soy",n:"סויה",d:"טופו"},
+ {id:"kiwi",n:"קיווי",d:"בשל וקלוף"},
+ {id:"celery",n:"סלרי",d:"סלרי או סלרי שורש מבושל"},
+ {id:"mustard",n:"חרדל",d:"כמות קטנה בתוך מאכל"},
+ {id:"lupin",n:"תורמוס",d:"מקולף ומעוך"}
+];
+// choke: 0 none flagged, 1 needs care, 2 classic hazard
+const F=[
+ {id:"sweetpotato",n:"בטטה",cat:"veg",from:6,choke:0,s:["בהתחלה מעוכה. אחרי השבועות הראשונים גם רצועות אפויות או מבושלות רכות בעובי אצבע של מבוגר.","קוביות קטנות ורכות, או מעוכה עם גושים.","חתיכות קטנות כמו בארוחה המשפחתית."],tip:"אפשר להשאיר מעט קליפה בקצה הרצועה כדי שיהיה קל לאחוז."},
+ {id:"pumpkin",n:"דלעת",cat:"veg",from:6,choke:0,s:["מבושלת או אפויה עד שהיא נמעכת בקלות, ובהתחלה מעוכה. אחרי השבועות הראשונים גם ברצועות.","קוביות רכות בגודל ביס.","כמו המשפחה: בתבשיל, במרק סמיך או אפויה."]},
+ {id:"zucchini",n:"קישוא",cat:"veg",from:6,choke:0,s:["בהתחלה מאודה ומעוך. אחרי השבועות הראשונים גם רצועות מאודות רכות, עם הקליפה כדי שיחזיקו צורה.","חצאי עיגולים או קוביות רכות.","מבושל בתבשילים ובחביתות."]},
+ {id:"carrot",n:"גזר",cat:"veg",from:6,choke:2,s:["מבושל רך מאוד ומעוך. אחרי השבועות הראשונים גם ברצועות ארוכות. לא נא.","קוביות מבושלות רכות, או גזר נא מגורר דק.","מבושל, או נא מגורר בלבד."],chokeNote:"גזר נא בחתיכות הוא מזון קשה שמסוכן לחנק. עד גיל 5 נותנים אותו נא רק מגורר."},
+ {id:"broccoli",n:"ברוקולי",cat:"veg",from:6,choke:0,s:["פרח גדול מאודה רך, כשהגבעול משמש ידית.","פרחים קטנים ורכים.","כמו המשפחה, מבושל."]},
+ {id:"cauliflower",n:"כרובית",cat:"veg",from:6,choke:0,s:["פרח גדול מאודה רך עם גבעול לאחיזה, או מעוכה.","פרחים קטנים ורכים.","מבושלת או אפויה."]},
+ {id:"potato",n:"תפוח אדמה",cat:"veg",from:6,choke:0,s:["פירה בלי מלח. אחרי השבועות הראשונים גם רצועות אפויות רכות.","קוביות רכות.","כמו המשפחה."]},
+ {id:"peas",n:"אפונה",cat:"veg",from:6,choke:1,s:["מבושלת ומעוכה.","מבושלת ומעוכה קלות בין האצבעות, שתהיה שטוחה.","מבושלת. עדיף למעוך קלות עד גיל 5."],chokeNote:"מאכל עגול וקטן. מועכים קלות כדי שלא ייתקע."},
+ {id:"tomato",n:"עגבנייה",cat:"veg",from:6,choke:1,s:["פלחים גדולים של עגבנייה בשלה ורכה.","קוביות קטנות. עגבניות שרי רק חתוכות לרבעים.","עגבניות שרי חתוכות לרבעים עד גיל 5."],chokeNote:"עגבניות שרי שלמות מסוכנות לחנק עד גיל 5. חותכים לרבעים לאורך."},
+ {id:"cucumber",n:"מלפפון",cat:"veg",from:6,choke:1,s:["מגורר דק, או מעורבב ביוגורט.","פרוס דק מאוד או מגורר.","פרוס דק מאוד או מגורר עד גיל 5."],chokeNote:"ירק נא וקשה יחסית. עד גיל 5 מגישים מגורר או פרוס דק."},
+ {id:"avocado",n:"אבוקדו",cat:"veg",from:6,choke:0,s:["אבוקדו בשל מעוך. אחרי השבועות הראשונים גם רצועות רחבות, או מעוך על רצועת טוסט.","קוביות קטנות.","כמו המשפחה."],tip:"אם הרצועה חלקלקה, מגלגלים אותה בפירורי לחם (אם חיטה כבר הוכנסה) או בשיבולת שועל טחונה."},
+ {id:"corn",n:"תירס",cat:"veg",from:6,choke:1,s:["גרעינים מבושלים טחונים או מעוכים.","גרעינים מבושלים, מעוכים קלות.","גרעינים מבושלים. פופקורן לא מגישים עד גיל 5."],chokeNote:"פופקורן נחשב מסוכן לחנק בגיל הרך, ולכן כדאי להימנע ממנו."},
+ {id:"banana",n:"בננה",cat:"fruit",from:6,choke:0,s:["חצי בננה עם קליפה בתחתית כידית, או בננה חצויה לאורך.","פרוסות או קוביות.","כמו המשפחה."]},
+ {id:"pear",n:"אגס",cat:"fruit",from:6,choke:1,s:["אגס בשל מאוד, קלוף ומעוך. אם הוא קשה, מבשלים או אופים. אחרי השבועות הראשונים גם ברצועות.","קוביות קטנות של אגס בשל.","אגס קשה נא – פרוס דק או מגורר עד גיל 5."],chokeNote:"אגס קשה ונא עלול להישבר לחתיכות קשות. מגישים רך או מגורר."},
+ {id:"apple",n:"תפוח עץ",cat:"fruit",from:6,choke:2,s:["מבושל או אפוי עד שהוא רך, או מגורר.","מגורר, או אפוי בקוביות.","נא – מגורר או פרוס דק מאוד עד גיל 5."],chokeNote:"תפוח נא בחתיכות הוא מזון קשה ומסוכן לחנק עד גיל 5."},
+ {id:"peach",n:"אפרסק",cat:"fruit",from:6,choke:0,s:["אפרסק בשל ורך, קלוף ומעוך. אחרי השבועות הראשונים גם ברצועות.","קוביות קטנות.","כמו המשפחה, בלי הגלעין."]},
+ {id:"mango",n:"מנגו",cat:"fruit",from:6,choke:0,s:["מנגו בשל, קלוף ומעוך. אחרי השבועות הראשונים גם ברצועות רחבות.","קוביות קטנות.","כמו המשפחה."]},
+ {id:"watermelon",n:"אבטיח",cat:"fruit",from:6,choke:0,s:["אבטיח בלי גרעינים, מעוך. אחרי השבועות הראשונים גם ברצועות.","קוביות קטנות בלי גרעינים.","כמו המשפחה, בלי גרעינים."]},
+ {id:"grapes",n:"ענבים",cat:"fruit",from:6,choke:2,s:["מעוכים, או חתוכים לרבעים לאורך.","חתוכים לרבעים לאורך.","חתוכים לרבעים לאורך עד גיל 5."],chokeNote:"ענבים שלמים הם אחד ממקורות החנק הנפוצים. עד גיל 5 חותכים לרבעים לאורך."},
+ {id:"strawberry",n:"תות שדה",cat:"fruit",from:6,choke:0,s:["תות גדול שלם לנגיסה, או מעוך.","פרוס דק או קוביות קטנות.","כמו המשפחה."]},
+ {id:"blueberry",n:"אוכמניות",cat:"fruit",from:6,choke:1,s:["מעוכות בין האצבעות.","מעוכות או חתוכות לרבעים.","חתוכות לרבעים או מעוכות עד גיל 5."],chokeNote:"פרי עגול וקטן. מועכים או חוצים."},
+ {id:"dates",n:"תמרים",cat:"fruit",from:6,choke:1,s:["בלי גלעין, טחונים לממרח ומעורבבים בדייסה.","קצוצים דק מאוד.","קצוצים, בלי גלעין."],chokeNote:"מאכל דביק. לא מגישים תמר שלם לתינוק."},
+ {id:"clementine",n:"קלמנטינה",cat:"fruit",from:6,choke:1,s:["פלחים בלי קרום, חתוכים לחתיכות קטנות.","פלחים חתוכים לחתיכות.","פלחים, חתוכים לשניים."],chokeNote:"הקרום של הפלח עלול להיתקע. מסירים אותו בגיל הצעיר."},
+ {id:"kiwi",n:"קיווי",cat:"fruit",from:6,choke:0,al:["kiwi"],s:["קיווי בשל, קלוף ומעוך. אחרי השבועות הראשונים גם ברצועות.","קוביות קטנות.","כמו המשפחה."]},
+ {id:"rice",n:"אורז",cat:"grain",from:6,choke:0,s:["מבושל רך, מעוצב לכדורים קטנים שקל לאחוז.","מבושל, אפשר לאכול בידיים.","כמו המשפחה."]},
+ {id:"oats",n:"שיבולת שועל",cat:"grain",from:6,choke:0,s:["דייסה רכה, אפשר בכפית שמגישים לתינוק ביד.","דייסה סמיכה, או פנקייק שיבולת שועל ברצועות.","כמו המשפחה."]},
+ {id:"bread",n:"לחם",cat:"grain",from:6,choke:1,al:["wheat"],s:["אחרי השבועות הראשונים: רצועות טוסט קלוי קלות, עם ממרח דק שכבר הוכנס.","קוביות קטנות של לחם קלוי.","כמו המשפחה."],chokeNote:"לחם רך מאוד יכול להתגבש לגוש בפה. טוסט קלוי קלות מתפרק טוב יותר."},
+ {id:"pasta",n:"פסטה",cat:"grain",from:6,choke:0,al:["wheat"],s:["צורות גדולות כמו פוזילי או פנה, מבושלות רכות.","צורות קטנות, מבושלות רכות.","כמו המשפחה."]},
+ {id:"ptitim",n:"פתיתים",cat:"grain",from:6,choke:0,al:["wheat"],s:["מבושלים רכים, מעורבבים עם ירקות מעוכים.","מבושלים, בכפית או בידיים.","כמו המשפחה."]},
+ {id:"couscous",n:"קוסקוס",cat:"grain",from:6,choke:0,al:["wheat"],s:["מבושל ומעורבב עם ירק מעוך כדי שיידבק.","מבושל, בכפית או בידיים.","כמו המשפחה."]},
+ {id:"egg",n:"ביצה",cat:"protein",from:6,choke:0,al:["egg"],s:["ביצה קשה מעוכה. אחרי השבועות הראשונים גם חביתה מבושלת היטב חתוכה לרצועות.","קוביות של חביתה, או ביצה קשה קצוצה.","כמו המשפחה, מבושלת היטב."],alNote:"מגישים רק ביצה מבושלת היטב, לא רכה ולא עין."},
+ {id:"chicken",n:"עוף",cat:"protein",from:6,choke:1,s:["עוף מבושל רך, טחון או מעוך ברוטב. אחרי השבועות הראשונים גם קציצה רכה ברצועה, או רצועות דקות מבושלות רכות. בלי עצמות.","קצוץ דק או טחון.","חתיכות קטנות ורכות."],chokeNote:"בלי עצמות ובלי חתיכות קשות וסיביות."},
+ {id:"beef",n:"בקר",cat:"protein",from:6,choke:1,s:["בשר טחון ברוטב. אחרי השבועות הראשונים גם קציצה רכה ברצועה.","טחון, או קצוץ דק מאוד.","חתיכות קטנות ורכות."],chokeNote:"נתחי בשר קשים קשה ללעוס. עדיף טחון או מבושל לאט עד שהוא מתפרק."},
+ {id:"salmon",n:"סלמון",cat:"protein",from:6,choke:1,al:["fish"],s:["פתיתים רכים של דג מבושל, בלי עצמות.","פתיתים קטנים, או קציצת דג.","כמו המשפחה, בלי עצמות."],chokeNote:"בודקים היטב שאין עצמות."},
+ {id:"lentils",n:"עדשים",cat:"protein",from:6,choke:0,s:["מבושלות ומעוכות, או ממרח עדשים.","מבושלות רכות, שלמות או מעוכות קלות.","כמו המשפחה."]},
+ {id:"hummus",n:"חומוס",cat:"protein",from:6,choke:1,al:["sesame"],s:["ממרח חומוס בכפית. אחרי השבועות הראשונים גם מרוח דק על רצועת טוסט.","ממרח, וגרגרים מבושלים מעוכים.","גרגרים שלמים מעוכים קלות עד גיל 5."],chokeNote:"גרגר חומוס שלם הוא עגול וקשה יחסית. מועכים אותו קלות."},
+ {id:"tofu",n:"טופו",cat:"protein",from:6,choke:0,al:["soy"],s:["טופו רך, מאודה ומעוך. אחרי השבועות הראשונים גם ברצועות, מאודה או אפוי.","קוביות קטנות.","כמו המשפחה."]},
+ {id:"yogurt",n:"יוגורט",cat:"dairy",from:6,choke:0,al:["milk"],s:["יוגורט רגיל לא ממותק, בכפית שמגישים לתינוק ביד.","כמו בשלב הקודם, אפשר גם עם פרי מעוך.","כמו המשפחה. עד גיל שנתיים לא מגבילים שומן, ולכן בוחרים מוצרי חלב רגילים ולא דלי שומן."]},
+ {id:"cottage",n:"גבינה לבנה וקוטג׳",cat:"dairy",from:6,choke:0,al:["milk"],s:["בכפית. אחרי השבועות הראשונים גם מרוחה על רצועת טוסט.","כמו בשלב הקודם.","כמו המשפחה."]},
+ {id:"cheese",n:"גבינה צהובה",cat:"dairy",from:6,choke:1,al:["milk"],s:["מגוררת, או נמסה בתוך חביתה.","מגוררת, או פרוסה לרצועות דקות.","פרוסות דקות או מגוררת. קוביות – רק קטנות מאוד ורכות."],chokeNote:"קוביות גבינה קשה יכולות להיתקע. מגישים מגוררת או דקה."},
+ {id:"cowmilk",n:"חלב פרה כמשקה",cat:"dairy",from:12,choke:0,al:["milk"],s:["כמשקה – לא לפני גיל שנה. כמות קטנה בתוך דייסה או תבשיל מותרת.","כמשקה – עדיין לא. בבישול מותר.","מגיל שנה אפשר כמשקה בכוס."],noNote:"לא נותנים חלב פרה כמשקה לפני גיל שנה."},
+ {id:"bamba",n:"במבה",cat:"allergen",from:6,choke:1,al:["peanut"],s:["מרוככת במעט מים או בחלב אם עד שהיא נמעכת.","במבה רגילה, כשהתינוק יושב ומשגיחים עליו.","כמו המשפחה."],alNote:"לחשיפה ראשונה לבוטנים עדיף חמאת בוטנים מדוללת. במשפחה עם נטייה לאלרגיות כדאי להתייעץ עם רופא ודיאטנית לפני גיל 6 חודשים."},
+ {id:"peanutbutter",n:"חמאת בוטנים",cat:"allergen",from:6,choke:1,al:["peanut"],s:["מדוללת במים או ביוגורט, או מרוחה דק מאוד על טוסט.","מרוחה דק על טוסט, או מעורבבת בדייסה.","מרוחה דק. לא גוש מהכפית."],chokeNote:"גוש של ממרח דביק עלול להיתקע. מרוחה דק או מדוללת בלבד.",alNote:"בוטנים הם אלרגן נפוץ. מכניסים אותם בנפרד ממאכלים חדשים אחרים."},
+ {id:"tahini",n:"טחינה",cat:"allergen",from:6,choke:0,al:["sesame"],s:["טחינה גולמית מדוללת, מעורבבת בדייסה או ביוגורט, או מרוחה דק.","מרוחה על טוסט, או כרוטב לירקות.","כמו המשפחה."]},
+ {id:"nuts",n:"אגוזים ושקדים",cat:"allergen",from:6,choke:2,al:["nuts"],s:["טחונים דק מאוד ומעורבבים בדייסה, או ממרח מדולל.","טחונים או ממרח מרוח דק.","טחונים בלבד. שלמים – לא עד גיל 5."],chokeNote:"אגוזים, שקדים ובוטנים שלמים אסורים עד גיל 5."},
+ {id:"honey",n:"דבש",cat:"allergen",from:12,choke:0,s:["אסור.","אסור.","מגיל שנה מותר, אבל אין צורך לתת."],noNote:"אסור לתת דבש לפני גיל שנה, בגלל סכנת בוטוליזם."},
+ {id:"hotdog",n:"נקניקיות",cat:"protein",from:9,choke:2,s:["לא מומלץ: מלוח ומעובד.","אם בכלל – חתוכות לרבעים לאורך, ואז לחתיכות קטנות.","חתוכות לאורך ואז לחתיכות קטנות עד גיל 5."],chokeNote:"נקניקייה חתוכה לעיגולים היא אחד ממקורות החנק המסוכנים. חותכים תמיד לאורך."}
+];
+const STAGES=[{k:0,t:"6–8 חודשים"},{k:1,t:"9–11 חודשים"},{k:2,t:"מגיל שנה"}];
+const KEY="first-taste-v1";
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return iso(d)}
+function sample(){
+  const b=new Date();b.setMonth(b.getMonth()-8);b.setDate(b.getDate()-10);
+  const L=(f,d,r)=>({f,d:daysAgo(d),r,x:false});
+  return {sample:true,fav:["banana","sweetpotato","yogurt"],want:["mango","quinoa"],baby:{name:"נועה",birth:iso(b)},logs:[
+    L("sweetpotato",52,"love"),L("avocado",50,"meh"),L("banana",49,"love"),L("zucchini",46,"love"),
+    L("egg",44,"love"),L("egg",43,"love"),L("egg",42,"meh"),
+    L("yogurt",40,"love"),L("yogurt",39,"love"),L("yogurt",38,"love"),
+    L("bamba",35,"love"),L("bamba",34,"love"),L("bamba",33,"love"),
+    L("broccoli",30,"no"),L("oats",28,"love"),L("pasta",25,"love"),L("pasta",24,"love"),
+    L("tahini",20,"meh"),L("tahini",19,"love"),L("strawberry",15,"love"),L("lentils",12,"meh"),
+    L("salmon",8,"love"),L("salmon",1,"love"),L("hummus",5,"love"),L("peas",2,"no")]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.baby)S={sample:false,ack:false,baby:{name:"",birth:""},logs:[],fav:[],want:[]};
+function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}if(window.TR)TR.persist(KEY,j)}
+let tab="foods",filter="all",query="";
+const $=s=>document.querySelector(s);
+const app=$("#app"),layer=$("#layer");
+try{new MutationObserver(()=>document.body.classList.toggle("lock",!!layer.firstChild)).observe(layer,{childList:true})}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ageMonths(){
+  if(!S.baby.birth)return null;
+  const b=new Date(S.baby.birth),n=new Date();
+  let m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());
+  if(n.getDate()<b.getDate())m--;return Math.max(0,m);
+}
+function gm(m){return m!=null&&m>=4&&m<6&&S.baby&&S.baby.early?6:m}
+function stageIdx(m){if(m==null)return 0;if(m<9)return 0;if(m<12)return 1;return 2}
+function ageText(m){if(m==null)return"";const mt=n=>n===1?"חודש":n===2?"חודשיים":n+" חודשים";if(m<1)return"פחות מחודש";if(m<12)return mt(m);const y=Math.floor(m/12),r=m%12;const ys=y===1?"שנה":y===2?"שנתיים":y+" שנים";return r?ys+" ו"+(r>2?"-":"")+mt(r):ys}
+function logsOf(id){return S.logs.filter(l=>l.f===id)}
+function triedSet(){return new Set(S.logs.map(l=>l.f))}
+function alDays(a){const ids=F.filter(f=>(f.al||[]).includes(a)).map(f=>f.id);return [...new Set(S.logs.filter(l=>ids.includes(l.f)).map(l=>l.d))].sort()}
+const dnum=d=>Math.round(new Date(d+'T12:00').getTime()/864e5);
+function alCount(a){return alDays(a).length}
+function alStreak(a){return alDays(a).length}
+function hadReaction(a){const ids=F.filter(f=>(f.al||[]).includes(a)).map(f=>f.id);return S.logs.some(l=>ids.includes(l.f)&&l.x)}
+const A={sweetpotato:['oval','#C8693A'],pumpkin:['wedge','#E8943A','#C46F1E'],zucchini:['long','#7FA04A'],carrot:['carrot','#E8842C'],broccoli:['tree','#5E8A3A','#A9C07E'],cauliflower:['tree','#F1EAD6','#8FAE5A'],potato:['oval','#D9B77A'],peas:['cluster','#7FB04A'],tomato:['round','#D8452E'],cucumber:['long','#4F8A3C'],avocado:['avocado'],corn:['long','#F2C83A'],banana:['banana'],pear:['pear','#B9C85A'],apple:['round','#C8372D'],peach:['round','#F2A36B'],mango:['oval','#F2B03A'],watermelon:['wedge','#E2504A','#4F8A3C'],grapes:['cluster','#7A4A8A'],strawberry:['berry','#D8362E'],blueberry:['cluster','#4A5E9A'],dates:['oval','#6B3F22'],clementine:['round','#F28A1E'],kiwi:['kiwi'],rice:['bowl','#FBF7EC'],oats:['bowl','#E3CFA4'],bread:['bread','#F0D9A8','#B9793A'],pasta:['bowl','#F2D272'],ptitim:['bowl','#E9C46A'],couscous:['bowl','#F1DF9E'],egg:['egg'],chicken:['drum','#C98A4A'],beef:['patty','#6B3A26','#8A4E34'],salmon:['fish','#F28C74'],lentils:['bowl','#B5653A'],hummus:['bowl','#E6CF9A'],tofu:['cube','#F4EEDC'],yogurt:['bowl','#FFFFFF'],cottage:['bowl','#FAF6EA'],cheese:['cheese','#F2C44A','#D9A52E'],cowmilk:['glass','#FFFFFF'],bamba:['oval','#E6B45A'],peanutbutter:['jar','#B47A3C','#8A3B2A'],tahini:['jar','#E3CFA4','#6E8B3D'],nuts:['cluster','#A9743E'],honey:['jar','#E8A62A','#6B4A2B'],hotdog:['long','#D97A62']};
+const D={
+round:c=>`<path d='M24 13c0-4 2-6 5-7' stroke='#6B4A2B' stroke-width='2.5' fill='none' stroke-linecap='round'/><ellipse cx='31' cy='9' rx='5' ry='2.5' fill='#6E8B3D' transform='rotate(-25 31 9)'/><circle cx='24' cy='27' r='15' fill='${c}'/><ellipse cx='18' cy='22' rx='3.5' ry='5.5' fill='#fff' opacity='.28'/>`,
+oval:c=>`<ellipse cx='24' cy='24' rx='17' ry='11' fill='${c}' transform='rotate(-25 24 24)'/><ellipse cx='19' cy='19' rx='6' ry='2.5' fill='#fff' opacity='.25' transform='rotate(-25 19 19)'/>`,
+long:c=>`<g transform='rotate(-30 24 24)'><rect x='5' y='18' width='38' height='12' rx='6' fill='${c}'/><rect x='10' y='20' width='20' height='3' rx='1.5' fill='#fff' opacity='.28'/></g>`,
+carrot:c=>`<path d='M13 12l-5-6M14 11V3M15 12l6-6' stroke='#6E8B3D' stroke-width='3' stroke-linecap='round'/><path d='M11 16l7-7 22 30z' fill='${c}' stroke='${c}' stroke-width='4' stroke-linejoin='round'/>`,
+banana:()=>`<path d='M9 12q3 26 29 24q-10 8-21 1q-11-8-8-25z' fill='#F2CF4A'/><path d='M9 12l-2-4' stroke='#6B4A2B' stroke-width='3' stroke-linecap='round'/>`,
+tree:(c,d)=>`<rect x='20' y='26' width='8' height='16' rx='3' fill='${d}'/><circle cx='15' cy='23' r='9' fill='${c}'/><circle cx='33' cy='23' r='9' fill='${c}'/><circle cx='24' cy='15' r='10' fill='${c}'/>`,
+bowl:c=>`<path d='M6 22a18 18 0 0 0 36 0z' fill='#B98B63'/><ellipse cx='24' cy='22' rx='18' ry='7' fill='${c}' stroke='#2E2A22' stroke-opacity='.12'/>`,
+wedge:(c,d)=>`<path d='M5 15a20 20 0 0 0 38 0z' fill='${d}'/><path d='M9 15a16 16 0 0 0 30 0z' fill='${c}'/>`,
+bread:(c,d)=>`<path d='M10 20a8 8 0 0 1 8-10h12a8 8 0 0 1 8 10v16a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z' fill='${d}'/><path d='M14 21a5 5 0 0 1 5-7h10a5 5 0 0 1 5 7v14H14z' fill='${c}'/>`,
+cheese:(c,d)=>`<path d='M6 36l34-20v20z' fill='${c}'/><circle cx='31' cy='29' r='3' fill='${d}'/><circle cx='21' cy='33' r='2' fill='${d}'/>`,
+cluster:c=>[[16,17],[27,15],[35,23],[19,28],[30,31],[23,39]].map(p=>`<circle cx='${p[0]}' cy='${p[1]}' r='7' fill='${c}'/><circle cx='${p[0]-2}' cy='${p[1]-2}' r='2' fill='#fff' opacity='.3'/>`).join(''),
+drum:c=>`<path d='M27 28l10 10' stroke='#F3E9D6' stroke-width='5' stroke-linecap='round'/><circle cx='38' cy='39' r='4' fill='#F3E9D6'/><ellipse cx='20' cy='20' rx='14' ry='11' fill='${c}' transform='rotate(-35 20 20)'/>`,
+patty:(c,d)=>`<ellipse cx='24' cy='27' rx='17' ry='10' fill='${c}'/><ellipse cx='24' cy='23' rx='17' ry='10' fill='${d}'/>`,
+fish:c=>`<path d='M30 24l12-9v18z' fill='${c}'/><path d='M5 24q13-15 28 0q-15 15-28 0z' fill='${c}'/><circle cx='13' cy='22' r='2' fill='#2E2A22'/>`,
+cube:c=>`<rect x='10' y='11' width='28' height='27' rx='5' fill='${c}' stroke='#2E2A22' stroke-opacity='.12'/><rect x='14' y='15' width='10' height='4' rx='2' fill='#fff' opacity='.6'/>`,
+glass:c=>`<path d='M14 7h20l-3 34H17z' fill='#CFDDE4'/><path d='M15.6 17h16.8l-2 21H17.6z' fill='${c}'/>`,
+jar:(c,d)=>`<rect x='12' y='14' width='24' height='27' rx='6' fill='${c}'/><rect x='14' y='7' width='20' height='8' rx='2' fill='${d}'/><rect x='16' y='22' width='16' height='10' rx='2' fill='#fff' opacity='.55'/>`,
+berry:c=>`<path d='M24 43q-17-12-13-25q13-8 26 0q4 13-13 25z' fill='${c}'/><path d='M13 17l11-8 11 8-11 4z' fill='#6E8B3D'/><g fill='#F7E3A0'><circle cx='19' cy='26' r='1.3'/><circle cx='28' cy='27' r='1.3'/><circle cx='23' cy='33' r='1.3'/></g>`,
+pear:c=>`<path d='M24 9V4' stroke='#6B4A2B' stroke-width='2.5' stroke-linecap='round'/><path d='M24 8q6 0 6 8q8 6 8 14a14 12 0 0 1-28 0q0-8 8-14q0-8 6-8z' fill='${c}'/>`,
+avocado:()=>`<path d='M24 5q6 0 7 9q8 7 8 15a15 14 0 0 1-30 0q0-8 8-15q1-9 7-9z' fill='#4F6E2E'/><path d='M24 10q4 0 4.5 6q6.5 6 6.5 13a11 11 0 0 1-22 0q0-7 6.5-13q.5-6 4.5-6z' fill='#D9DF8E'/><circle cx='24' cy='30' r='6' fill='#8A5A34'/>`,
+egg:()=>`<ellipse cx='24' cy='25' rx='14' ry='17' fill='#FBF5E6' stroke='#2E2A22' stroke-opacity='.12'/><circle cx='24' cy='29' r='7' fill='#F2B43A'/>`,
+kiwi:()=>`<circle cx='24' cy='24' r='18' fill='#8A6A3C'/><circle cx='24' cy='24' r='15' fill='#9CC24A'/><circle cx='24' cy='24' r='5' fill='#F1EFD2'/><g fill='#2E2A22'><circle cx='24' cy='15' r='1.2'/><circle cx='32' cy='21' r='1.2'/><circle cx='30' cy='31' r='1.2'/><circle cx='18' cy='31' r='1.2'/><circle cx='16' cy='21' r='1.2'/></g>`
+};
+const FM={sweetpotato:'mcc',pumpkin:'mcw',zucchini:'mcw',carrot:'mcg',broccoli:'www',cauliflower:'www',potato:'scw',peas:'mmw',tomato:'scq',cucumber:'ggs',avocado:'mcw',corn:'mmw',banana:'wcw',pear:'mcg',apple:'mgg',peach:'mcw',mango:'mcw',watermelon:'mcw',grapes:'qqq',strawberry:'wcw',blueberry:'mmq',dates:'mcc',clementine:'ccw',kiwi:'mcw',rice:'mmw',oats:'msw',bread:'scw',pasta:'www',ptitim:'mmw',couscous:'mmw',egg:'mcw',chicken:'mcc',beef:'mcc',salmon:'ccw',lentils:'mmw',hummus:'pmm',tofu:'mcw',yogurt:'mmw',cottage:'mmw',cheese:'gsc',cowmilk:'xxw',bamba:'mww',peanutbutter:'ppp',tahini:'mpw',nuts:'mpm',honey:'xxw',hotdog:'xsc'};
+const FORM={m:'מעוך',s:'רצועות',c:'קוביות קטנות',q:'רבעים',g:'מגורר',p:'מרוח דק',w:'בצורה הרגילה',x:'לא נותנים'};
+function artIn(f){const a=A[f.id];return D[a[0]](a[1],a[2])}
+function art(f){return `<svg viewBox='0 0 48 48' aria-hidden='true'>${artIn(f)}</svg>`}
+function formArt(f,k){const t=FM[f.id][k],c=A[f.id][1]||({avocado:'#9DB85A',banana:'#F2CF4A',kiwi:'#9CC24A',egg:'#F2CE5A'})[f.id];
+ if(t==='m')return D.bowl(c);
+ if(t==='s')return `<g fill='${c}'><rect x='7' y='9' width='9' height='30' rx='4.5' transform='rotate(-8 11 24)'/><rect x='19.5' y='9' width='9' height='30' rx='4.5'/><rect x='32' y='9' width='9' height='30' rx='4.5' transform='rotate(8 36 24)'/></g>`;
+ if(t==='c')return `<g fill='${c}'>`+[[8,10],[24,8],[34,20],[14,26],[26,32]].map(p=>`<rect x='${p[0]}' y='${p[1]}' width='9' height='9' rx='2.5'/>`).join('')+'</g>';
+ if(t==='q')return `<g fill='${c}'><path d='M22 22V7A15 15 0 0 0 7 22z'/><path d='M26 22h15A15 15 0 0 0 26 7z'/><path d='M22 26H7a15 15 0 0 0 15 15z'/><path d='M26 26v15a15 15 0 0 0 15-15z'/></g>`;
+ if(t==='g')return `<path d='M8 12l8 5M22 9l9 3M34 16l6 7M10 24l9-3M24 21l8 6M12 34l8 3M27 36l10-3M18 28l4 5' stroke='${c}' stroke-width='3.5' stroke-linecap='round' fill='none'/>`;
+ if(t==='p')return `<rect x='13' y='5' width='22' height='38' rx='6' fill='#C99A5A'/><rect x='16' y='8' width='16' height='32' rx='4' fill='${c}'/>`;
+ if(t==='x')return `<g opacity='.35'>${artIn(f)}</g><circle cx='24' cy='24' r='20' fill='none' stroke='#A8322A' stroke-width='4'/><path d='M10 38L38 10' stroke='#A8322A' stroke-width='4'/>`;
+ return artIn(f)}
+function gday(id,d){if(id==='al')return `<button type='button' data-go='allergens'><span class='dot'><svg viewBox='0 0 24 24' fill='none' stroke='var(--c-allergen)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'/><path d='M9 12l2 2 4-4'/></svg></span><span>יום ${d}: אלרגן לבחירתכם</span></button>`;const f=fOf(id);return `<button type='button' data-food='${id}'>${dot(f)}<span>יום ${d}: ${f.n}</span></button>`}
+function dot(f){return `<span class='dot'>${art(f)}</span>`}
+let calDay=null;
+let calOff=0;
+function vCal(){const now=new Date(),today=iso(now);if(!calDay)calDay=today;const base=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=base.getFullYear(),mo=base.getMonth();
+ const lead=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),by={};S.logs.forEach(l=>{(by[l.d]=by[l.d]||[]).push(l)});
+ let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+ for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),has=by[k];cells+=`<button type='button' data-day='${k}' class='${k===today?'today ':''}${k===calDay?'sel ':''}${has?'has':''}' aria-pressed='${k===calDay}' aria-label='${fmt(k)}${has?' – יש טעימות':''}'>${d}${has?'<i></i>':''}</button>`}
+ const list=by[calDay]||[];
+ return `<section class='card'><div class='sec-title'><h3>יומן טעימות</h3><span class='cal-nav'><button type='button' data-cal='-1' aria-label='החודש הקודם'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 6l6 6-6 6'/></svg></button><b>${base.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</b><button type='button' data-cal='1' aria-label='החודש הבא'${calOff>=0?' disabled':''}><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M15 6l-6 6 6 6'/></svg></button></span></div><div class='cal'>${['א','ב','ג','ד','ה','ו','ש'].map(x=>`<em>${x}</em>`).join('')}${cells}</div>${list.length?`<div class='list'>${list.map(l=>{const f=F.find(x=>x.id===l.f);return `<button class='row' type='button' data-food='${f.id}'>${dot(f)}<span class='t'><b>${esc(f.n)}</b><span>${REACT[l.r]||''}${l.x?' · תגובה אלרגית':''}</span></span></button>`}).join('')}</div>`:`<p class='empty'>לא נרשמו טעימות ב-${fmt(calDay)}.</p>`}</section>`}
+const fmt=d=>{const [y,m,dd]=d.split("-");return `${+dd}.${+m}.${y.slice(2)}`};
+const REACT={love:"אהב/ה",meh:"ככה ככה",no:"לא אהב/ה"};
+const check=`<span class="check" role="img" aria-label="טעמנו"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>`;
+
+function sampleBanner(){return S.sample?`<div class="sample"><span><b>נתוני דוגמה.</b> כך נראית האפליקציה אחרי כמה שבועות של טעימות.</span><button class="btn plum" type="button" data-act="start">להתחיל עם התינוק שלי</button></div>`:""}
+
+function vHome(){
+  const m=ageMonths(),st=stageIdx(m),tried=triedSet().size,total=F.length;
+  const alDone=ALLERGENS.filter(a=>alCount(a.id)>=3).length;
+  const recent=[...S.logs].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
+  const next=m!=null&&gm(m)<6?[]:weekPlan(m);
+  let stageTitle,stageLine;
+  if(m!=null&&gm(m)<6){stageTitle="עוד לא מתחילים";stageLine="משרד הבריאות ממליץ להתחיל מזון מוצק בסביבות גיל 6 חודשים, כשמופיעים סימני מוכנות."+(m>=4?" אם רופא/ת הילדים או טיפת חלב המליצו להתחיל כבר עכשיו, אפשר לסמן את זה בפרופיל התינוק.":"")}else if(m!=null&&m<6){stageTitle="התחלה מוקדמת";stageLine="התחלתם לפני גיל 6 חודשים בהמלצת רופא/ת הילדים. מתחילים במחית חלקה וכמה כפיות, ממשיכים לפי ההנחיות שקיבלתם, והחלב נשאר המזון העיקרי."}
+  else{stageTitle=["שלב ראשון: מעוך ורצועות רכות","שלב שני: חתיכות קטנות בגודל ביס","אוכל משפחתי, חתוך בהתאם"][st];
+    stageLine=["מתחילים בירקות ואחר כך פירות. בשבועות הראשונים מגישים רק מחית או אוכל מעוך. רצועות רכות בגודל אצבע מוסיפים רק בהמשך.","התינוק מתחיל לאסוף אוכל באגודל ואצבע. זה הזמן לגושים ולחתיכות קטנות ורכות.","אפשר לאכול מהאוכל של המשפחה, בלי מלח מוסף, ולהמשיך להיזהר ממאכלים מסוכנים לחנק עד גיל 5."][st]}
+  return `${sampleBanner()}
+  ${vCal()}<section class="hero card">
+    <span class="age">${esc(S.baby.name||"התינוק שלי")}${m!=null?" · "+ageText(m):""}</span>
+    <h2>${stageTitle}</h2>
+    <p style="margin:0;color:var(--muted)">${stageLine}</p>
+    <button class="link" type="button" data-go="guide" style="align-self:flex-start">מה מגישים בכל גיל</button>${S.sample?"":`<button class="btn ghost" type="button" data-act="kid-add" style="align-self:flex-start;background:var(--surface)">+ הוספת ילד/ה</button>`}
+  </section>
+  ${vChallenge()}<section class="stats">
+    <button class="stat" type="button" data-go="foods" data-filter="fav"><span class="n">${(S.fav||[]).length}</span><span class="l">מאכלים אהובים</span></button><button class="stat" type="button" data-go="foods" data-filter="want"><span class="n">${(S.want||[]).length}</span><span class="l">רוצים לנסות</span></button>
+    <div class="stat al"><span class="n">${alDone}<small style="font-size:1rem;color:var(--muted)"> / ${ALLERGENS.length}</small></span><span class="l">אלרגנים שהוכנסו</span><div class="bar"><i style="width:${Math.round(alDone/ALLERGENS.length*100)}%"></i></div></div>
+  </section>
+  ${next.length?`<section class="card"><div class="sec-title"><h3>המסלול שלי: המאכלים של השבוע</h3><button class="link" type="button" data-go="foods">לכל המאכלים</button></div>
+  <div class="list">${next.map(f=>`<button class="row" type="button" data-food="${f.id}">${dot(f)}<span class="t"><b>${esc(f.n)}</b><span>${esc(f.s[st])}</span></span></button>`).join("")}</div></section>`:""}
+  <button class="btn ghost" type="button" data-act="report">סיכום היומן לרופא</button><section class="card"><div class="sec-title"><h3>טעימות אחרונות</h3></div>
+  ${recent.length?`<div class="list">${recent.map(l=>{const f=F.find(x=>x.id===l.f);return `<button class="row" type="button" data-food="${f.id}">${dot(f)}<span class="t"><b>${esc(f.n)}</b><span>${[fmt(l.d),REACT[l.r],l.x?"תגובה אלרגית":""].filter(Boolean).join(" · ")}</span></span></button>`}).join("")}</div>`:`<p class="empty">עוד לא נרשמו טעימות. בחרו מאכל ולחצו "שמירה". אפשר לסמן גם איך היה.</p>`}
+  </section>`;
+}
+
+function vFoods(){
+  const m=ageMonths(),st=stageIdx(m),t=triedSet();
+  const fl=[["all","הכול"],["todo","עוד לא טעמנו"],["fav","אהובים"],["want","רוצים לנסות"],["mine","מאכלים שהוספנו"],["iron","עשיר בברזל"],...Object.entries(CAT).map(([k,v])=>[k,v.n])];
+  const fv=new Set(S.fav||[]),wn=new Set(S.want||[]);let list=F.filter(f=>filter==="all"||(filter==="todo"?!t.has(f.id):filter==="fav"?fv.has(f.id):filter==="want"?wn.has(f.id):filter==="mine"?!!f.custom:filter==="iron"?IRON.has(f.id):f.cat===filter));
+  if(query.trim())list=list.filter(f=>f.n.includes(query.trim()));
+  return `${sampleBanner()}<div class="search"><input id="q" type="search" placeholder="חיפוש מאכל, למשל: בטטה" value="${esc(query)}" aria-label="חיפוש מאכל"><button class="chip-btn" type="button" data-act="multi" aria-pressed="${multi}">${multi?"ביטול":"רישום כמה יחד"}</button></div>${multi?`<p class="count">סמנו את כל המאכלים שטעמתם, ואז לחצו "המשך" למטה.</p>`:""}
+  <div class="filters" role="group" aria-label="סינון"><button type="button" data-act="cadd" style="border-style:dashed;border-color:var(--leaf);color:var(--leaf)">+ מאכל משלי</button>${fl.map(([k,n])=>`<button type="button" data-filter="${k}" aria-pressed="${filter===k}">${n}</button>`).join("")}</div>
+  ${list.length?`<p class="count">${list.length===1?"מאכל אחד":list.length+" מאכלים"} · טעמנו ${list.filter(f=>t.has(f.id)).length}</p>`:""}<div class="grid">${list.map((f,i)=>{const tr=t.has(f.id),hd=!CAT[filter]&&(i===0||list[i-1].cat!==f.cat)?`<h3 class="cat-h">${CAT[f.cat].n}<small>${list.filter(x=>x.cat===f.cat).length}</small></h3>`:"";return hd+`<button class="food${tr?" tried":""}${multi&&sel.has(f.id)?" sel":""}" type="button" data-food="${f.id}">${tr?check:""}${fv.has(f.id)?MK.fav:wn.has(f.id)?MK.want:""}
+    <span class="top">${dot(f)}<b>${esc(f.n)}</b></span>
+    <span class="tags">${f.from>6?`<span class="tag age">מגיל ${f.from===12?"שנה":f.from+" חודשים"}</span>`:""}${(f.al||[]).length?`<span class="tag al">אלרגן</span>`:""}${f.choke===2?`<span class="tag ch">סכנת חנק</span>`:f.choke===1?`<span class="tag ch">בזהירות</span>`:""}</span>
+  </button>`}).join("")||`<p class="empty">לא נמצאו מאכלים. נסו שם אחר או סינון אחר.</p>`}</div><button class="btn ghost" type="button" data-act="cadd">הוספת מאכל שלא ברשימה</button>`;
+}
+
+function vAllergens(){
+  return `<section class="card"><h3 style="font-size:1.15rem;margin-bottom:6px">הכנסת אלרגנים</h3>
+  <p style="margin:0;color:var(--muted)">לפי משרד הבריאות, אין יתרון בדחיית מאכלים אלרגניים ודחייה עלולה להזיק. משרד הבריאות ממליץ להכניס כל אלרגן בנפרד, במשך כמה ימים. נהוג לתת אותו 3 ימים ברצף. אם יום נפסח, פשוט ממשיכים למחרת.</p></section>
+  ${alPlan()}${alKeep()}<section class="card"><div class="list">${ALLERGENS.map(a=>{const run=alCount(a.id),st=alStreak(a.id),c=run>=3?3:st,brk=run<3&&st===0&&alDays(a.id).length>0,r=hadReaction(a.id);const s=r?`<span class="status" style="background:var(--danger-soft);color:var(--danger)">נרשמה תגובה</span>`:c>=3?`<span class="status s2">הוכנס</span>`:c>0?`<span class="status s1">בתהליך</span>`:brk?`<span class="status s1">נקטע, מתחילים מחדש</span>`:`<span class="status s0">עוד לא</span>`;
+    const ex=fOf(ALPREF[a.id])||F.find(f=>(f.al||[]).includes(a.id));
+    return `<div class="al-row"><div class="t"><b>${a.n}</b><div class="note">${a.d}</div></div><div class="pips" role="img" aria-label="${c} מתוך 3 ימי חשיפה">${[0,1,2].map(i=>`<i class="${i<c?"on":""}"></i>`).join("")}</div>${s}${ex?`<button class="link" type="button" data-food="${ex.id}" aria-label="פתיחה: ${ex.n}">פתיחה</button>`:""}</div>`}).join("")}</div></section>
+  <div class="notice"><b>אם מופיעה תגובה</b> – פריחה, נפיחות, הקאות או קושי לנשום – מפסיקים לתת את המאכל ופונים לרופא. קושי בנשימה או נפיחות בפנים: מתקשרים מיד למד״א, 101.</div>`;
+}
+
+function vGuide(){
+  const m=ageMonths(),cur=m==null?-1:gm(m)<6?0:m<9?1:m<12?2:3;
+  const T=[
+   ["עד 6 חודשים","רק חלב","חלב אם או תמ״ל, תוסף ויטמין D מהלידה, ומגיל 4 חודשים גם תוסף ברזל. משרד הבריאות ממליץ להתחיל מזון מוצק בסביבות גיל 6 חודשים, כשמופיעים סימני מוכנות. לא מתחילים לפני גיל 4 חודשים. התחלה בין 4 ל-6 חודשים רק בהמלצת רופא/ת הילדים או טיפת חלב."],
+   ["6–8 חודשים","מעוך, ובהמשך רצועות רכות","מומלץ להתחיל בירקות ואז לעבור לפירות. בשבועות הראשונים נותנים רק מחית או אוכל מעוך, ועוברים בהדרגה למרקם גס יותר. רק אחרי השבועות הראשונים מוסיפים רצועות רכות בגודל אצבע: בטטה, דלעת, קישוא, בננה, אפרסק. 2–3 ארוחות ביום."],
+   ["9–11 חודשים","חתיכות בגודל ביס","רוב התינוקות אוכלים לבד חלק מהאוכל המשפחתי, חתוך קטן או לרצועות. חשוב לא לדחות גושים וחתיכות לאחרי הגיל הזה – זה קשור לקשיי אכילה בהמשך. 3–4 ארוחות ביום."],
+   ["מגיל שנה","אוכל משפחתי","אוכלים כמו המשפחה, עם מעט מלח, בלי אבקות מרק ובלי סוכר מוסף. מותר דבש וחלב פרה כמשקה. ממשיכים להיזהר ממאכלים מסוכנים לחנק עד גיל 5."]];
+  return `${vCourse()}<section class="card"><h3 style="font-size:1.15rem;margin-bottom:6px">מרקמים לפי גיל</h3>
+  <div class="timeline">${T.map((r,i)=>`<div class="tl${i===cur?" now":""}"><span class="when">${r[0]}</span><div><h4>${r[1]}${i===cur?` <span class="tag done">עכשיו</span>`:""}</h4><p>${r[2]}</p></div></div>`).join("")}</div>
+  <p class="note" style="margin:10px 0 0">לפי משרד הבריאות: מתחילים בסביבות גיל 6 חודשים. בסביבות גיל 9 חודשים רוב התינוקות אוכלים מאוכל המשפחה בהתאמות. עד גיל 5 נמנעים ממאכלים מסוכנים לחנק, אלא אם הם חתוכים, מעוכים או טחונים. החלוקה המדויקת בין המרקמים, וההתחלה בירקות לפני פירות, הן נוהג מקובל ולא הנחיה של משרד הבריאות.</p></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">סימנים שהתינוק מוכן</h3>
+  <ul class="clean"><li>שולט בראש ויושב עם תמיכה</li><li>מתעניין באוכל ומושיט יד</li><li>מכניס ידיים וחפצים לפה</li><li>כבר לא דוחף אוכל החוצה עם הלשון</li></ul></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">הבדיקה של האצבעות</h3>
+  <p style="margin:0">לפני שמגישים חתיכה, לוחצים עליה בין האגודל לאצבע. אם היא נמעכת בקלות – היא רכה מספיק לתינוק בתחילת הדרך.</p></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">עד גיל 5: רק חתוך, מעוך, מגורר או טחון</h3>
+  <ul class="clean"><li>אגוזים, שקדים ובוטנים שלמים – לא נותנים</li><li>ענבים ועגבניות שרי – לרבעים לאורך</li><li>גזר ותפוח נאים – מגוררים או מבושלים</li><li>נקניקיות – חותכים לאורך</li><li>פיצוחים וגרעינים – רק טחונים</li><li>פירות וירקות עגולים וקשים – רק חתוכים קטן, מעוכים או מגוררים</li><li>קטניות שלמות, כמו גרגרי חומוס ושעועית – מעוכות או טחונות</li><li>סוכריות, ודגים או עוף עם עצמות – לא נותנים</li></ul></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">לא לפני גיל שנה</h3>
+  <ul class="clean"><li>דבש – בגלל סכנת בוטוליזם</li><li>חלב פרה כמשקה (כמות קטנה בבישול מותרת)</li><li>משקאות צמחיים של אורז, שיבולת שועל, שקדים או סויה (שאינה תמ״ל) – לא מתאימים לתינוק</li></ul></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">לא נותנים לתינוקות</h3>
+  <ul class="clean"><li>תה מכל סוג, כולל תה לתינוקות ותה צמחים – פוגע בספיגת הברזל</li><li>משקאות ממותקים, מיצים ומשקאות עם קפאין</li><li>ממתקים, חטיפים (גם חטיפים לתינוקות) ומעדני חלב ממותקים</li><li>פירות מרוסקים בשקית למציצה</li><li>אבקות מרק ומזונות מלוחים</li><li>ביצה שלא בושלה עד הסוף</li></ul>
+  <p class="note" style="margin:10px 0 0">להכנסת בוטנים עדיף חמאת בוטנים מדוללת, ובמבה היא חטיף. מים לתינוק מרתיחים עד גיל חצי שנה, ומים להכנת תמ״ל עד גיל שנה.</p></section>
+  <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">בכל ארוחה</h3>
+  <ul class="clean"><li>התינוק יושב זקוף, ומבוגר לידו כל הזמן</li><li>לא אוכלים בנסיעה ברכב, בעגלה, בנדנדה או תוך כדי משחק, ולא מול מסך</li><li>אפשר להאכיל בכפית, ואפשר לתת לתינוק לאכול לבד בידיים. עוצרים כשהתינוק מראה שהוא שבע</li><li>השתנקות עם שיעול ופרצוף אדום היא חלק מהלמידה. חנק שקט, בלי קול, דורש עזרה מיידית</li></ul></section>
+  ${vPrice()}<section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">פרטיות</h3><p style="margin:0">אין הרשמה ואין חשבון. שם התינוק, תאריך הלידה והטעימות נשמרים רק במכשיר שלכם. המידע לא נשלח אלינו ולא משותף עם אף אחד. אפשר למחוק את כל הטעימות בפרופיל התינוק, ומחיקת האפליקציה מוחקת את כל המידע.</p><p style="margin:8px 0 0;display:flex;gap:14px;flex-wrap:wrap"><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html" target="_blank" rel="noopener">תנאי שימוש</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html" target="_blank" rel="noopener">תמיכה ויצירת קשר</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/accessibility.html" target="_blank" rel="noopener">הצהרת נגישות</a></p></section><section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">הבהרה</h3><p style="margin:0">${DISC}</p><p class="note" style="margin:8px 0 0">המידע מבוסס על הנחיות משרד הבריאות להזנת תינוקות (2021) ועל נוהג מקובל.</p></section>`;
+}
+
+function render(){
+  app.innerHTML=remind()+(tab==="meals"?vMeals():tab==="home"?vHome():tab==="foods"?vFoods():tab==="allergens"?vAllergens():vGuide());
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));bar();$("#profileBtn").textContent=(S.others||[]).length&&!S.sample&&S.baby.name?S.baby.name:"פרופיל התינוק";
+  const q=$("#q");if(q){q.addEventListener("input",e=>{query=e.target.value;const pos=e.target.selectionStart;render();const n=$("#q");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}})}
+}
+
+const PAIR={sweetpotato:['lentils','chicken','tahini'],pumpkin:['rice','lentils','yogurt'],zucchini:['egg','pasta','cottage'],carrot:['lentils','chicken','potato'],broccoli:['pasta','cheese','salmon'],cauliflower:['tahini','cheese','potato'],potato:['salmon','egg','peas'],peas:['rice','potato','chicken'],tomato:['egg','pasta','avocado'],cucumber:['yogurt','tahini','cottage'],avocado:['egg','bread','banana'],corn:['chicken','potato','rice'],banana:['oats','yogurt','peanutbutter'],pear:['oats','yogurt','cottage'],apple:['oats','yogurt','sweetpotato'],peach:['yogurt','oats','cottage'],mango:['yogurt','rice','avocado'],watermelon:['cottage','cucumber','strawberry'],grapes:['cottage','yogurt','banana'],strawberry:['yogurt','oats','banana'],blueberry:['oats','yogurt','banana'],dates:['tahini','oats','banana'],clementine:['yogurt','avocado','banana'],kiwi:['yogurt','banana','strawberry'],rice:['lentils','chicken','pumpkin'],oats:['banana','tahini','apple'],bread:['avocado','hummus','cottage'],pasta:['tomato','broccoli','cheese'],ptitim:['chicken','zucchini','tomato'],couscous:['pumpkin','hummus','carrot'],egg:['avocado','tomato','zucchini'],chicken:['sweetpotato','rice','carrot'],beef:['potato','tomato','rice'],salmon:['potato','broccoli','avocado'],lentils:['rice','carrot','sweetpotato'],hummus:['bread','tahini','cucumber'],tofu:['rice','broccoli','avocado'],yogurt:['banana','strawberry','oats'],cottage:['bread','cucumber','tomato'],cheese:['bread','pasta','egg'],cowmilk:['oats','banana'],bamba:['yogurt','banana','oats'],peanutbutter:['banana','bread','oats'],tahini:['dates','cauliflower','sweetpotato'],nuts:['oats','yogurt','banana'],honey:['yogurt','oats']};
+function pairs(f){const p=(PAIR[f.id]||[]).map(id=>F.find(x=>x.id===id)).filter(Boolean);if(!p.length)return '';const t=triedSet();return `<div class='pairs'><b>משתלב טוב עם</b><div class='pair-row'>${p.map(x=>`<button type='button' data-food='${x.id}'>${dot(x)}<span>${esc(x.n)}</span>${t.has(x.id)?'':`<em>עוד לא טעמנו</em>`}</button>`).join('')}</div><p class='note' style='margin:0'>כדאי לשלב רק עם מאכל שהתינוק כבר טעם, ובמיוחד כשאחד מהם אלרגן. כך אם תופיע תגובה, יודעים ממה.</p></div>`}
+const IRON=new Set(['beef','chicken','lentils','hummus','tofu','tahini']);
+const NUT={sweetpotato:'ויטמין A וסיבים',pumpkin:'ויטמין A',zucchini:'ויטמין C ומים',carrot:'ויטמין A',broccoli:'ויטמין C, ויטמין K וסיבים',cauliflower:'ויטמין C',potato:'פחמימות ואשלגן',peas:'חלבון מהצומח וסיבים',tomato:'ויטמין C',cucumber:'בעיקר מים',avocado:'שומן בריא',corn:'פחמימות וסיבים',banana:'אשלגן ופחמימות',pear:'סיבים',apple:'סיבים',peach:'ויטמין C',mango:'ויטמין A וויטמין C',watermelon:'בעיקר מים',grapes:'פחמימות',strawberry:'ויטמין C',blueberry:'נוגדי חמצון וסיבים',dates:'סיבים וסוכר טבעי',clementine:'ויטמין C',kiwi:'ויטמין C',rice:'פחמימות',oats:'סיבים ופחמימות',bread:'פחמימות',pasta:'פחמימות',ptitim:'פחמימות',couscous:'פחמימות',egg:'חלבון, ברזל וכולין',chicken:'חלבון, ברזל ואבץ',beef:'חלבון, ברזל ואבץ',salmon:'חלבון ואומגה 3',lentils:'חלבון מהצומח, ברזל וסיבים',hummus:'חלבון מהצומח, ברזל וסיבים',tofu:'חלבון מהצומח, ברזל וסידן',yogurt:'חלבון וסידן',cottage:'חלבון וסידן',cheese:'חלבון וסידן, וגם מלח',cowmilk:'חלבון וסידן',bamba:'בוטנים, וגם מלח',peanutbutter:'שומן בריא וחלבון',tahini:'סידן, ברזל ושומן בריא',nuts:'שומן בריא וחלבון',honey:'סוכר',hotdog:'מעובד, עם הרבה מלח'};
+function ratings(f){const al=(f.al||[]).length,ir=IRON.has(f.id);return `<div class='rate'><div class='${f.choke===2?'hi':f.choke===1?'mid':''}'><em>סכנת חנק</em><b>${['נמוכה','בינונית','גבוהה'][f.choke]}</b></div><div class='${al?'hi':''}'><em>אלרגן נפוץ</em><b>${al?'כן':'לא'}</b></div><div class='${ir?'good':''}'><em>ברזל</em><b>${ir?'עשיר':'מעט'}</b></div></div>${NUT[f.id]?`<p class='note' style='margin:0'>מה יש בו: ${NUT[f.id]}</p>`:''}${PROC.has(f.id)?`<p class='note' style='margin:0'>במוצר קנוי בודקים ברכיבים אם יש אלרגנים שעוד לא הוכנסו.</p>`:''}`}
+const RECIPES=[
+{id:'oatbanana',n:'דייסת שיבולת שועל ובננה',from:6,ing:['oats','banana'],extra:'מים, חלב אם או תמ״ל',steps:['מבשלים 3 כפות שיבולת שועל דקה בחצי כוס מים כ-5 דקות, עד שמסמיך. אחרי שהדייסה מתקררת אפשר לערבב מעט חלב אם או תמ״ל.','מועכים חצי בננה בשלה ומערבבים פנימה.','מצננים עד שהדייסה פושרת.'],serve:'בכפית שמגישים לתינוק ביד, או בקערה לאכילה בידיים.'},
+{id:'sptahini',n:'בטטה מעוכה עם טחינה',from:6,ing:['sweetpotato','tahini'],steps:['אופים בטטה שלמה בתנור כשעה, עד שהיא רכה מאוד.','מועכים במזלג ומערבבים כפית טחינה גולמית.','אם סמיך מדי, מוסיפים מעט מים.'],serve:'מעוך בכפית, או משאירים חלק מהבטטה ברצועות.'},
+{id:'zuccomelet',n:'חביתת קישוא ברצועות',from:6,ing:['egg','zucchini'],extra:'מעט שמן זית',steps:['מגררים חצי קישוא וסוחטים את הנוזלים.','טורפים עם ביצה אחת.','מטגנים במעט שמן משני הצדדים, עד שהחביתה מבושלת לגמרי.'],serve:'חותכים לרצועות בעובי אצבע. מגיל 9 חודשים אפשר לקוביות.'},
+{id:'mujadara',n:'מג׳דרה רכה',from:6,ing:['rice','lentils'],extra:'מעט שמן זית',steps:['שוטפים חצי כוס עדשים ירוקות ומבשלים במים כ-20 דקות.','מוסיפים חצי כוס אורז וכוס וחצי מים, ומבשלים עוד 20 דקות עד שהכול רך מאוד.','מערבבים כפית שמן זית.'],serve:'מעוך קלות, או מעוצב לכדורים קטנים שקל לאחוז.'},
+{id:'chickpatty',n:'קציצות עוף וגזר',from:6,ing:['chicken','carrot'],steps:['מערבבים 250 גרם עוף טחון עם גזר אחד מגורר דק.','יוצרים קציצות מוארכות בגודל אצבע.','אופים ב-180 מעלות כ-20 דקות, עד שהן מבושלות לגמרי ועדיין רכות.'],serve:'קציצה מוארכת לאחיזה. מגיל 9 חודשים מפוררים לחתיכות קטנות.'},
+{id:'pastabroc',n:'פסטה עם עגבניות וברוקולי',from:6,ing:['pasta','tomato','broccoli'],extra:'מעט שמן זית',steps:['מבשלים פסטה עד שהיא רכה מאוד, ובדקות האחרונות מוסיפים פרחי ברוקולי.','מגררים שתי עגבניות בשלות ומבשלים במחבת כ-10 דקות עם מעט שמן זית.','מערבבים הכול יחד.'],serve:'צורות גדולות כמו פוזילי לאחיזה ביד. מגיל 9 חודשים צורות קטנות.'},
+{id:'yogberry',n:'יוגורט עם תות מעוך',from:6,ing:['yogurt','strawberry'],steps:['מועכים 3 תותים בשלים במזלג.','מערבבים לתוך יוגורט רגיל, לא ממותק.'],serve:'בכפית שמגישים לתינוק ביד.'},
+{id:'avotoast',n:'טוסט אבוקדו',from:6,ing:['bread','avocado'],steps:['קולים פרוסת לחם קלות.','מועכים רבע אבוקדו בשל ומורחים שכבה דקה.','חותכים לרצועות.'],serve:'רצועות בעובי אצבע. מגיל 9 חודשים קוביות קטנות.'},
+{id:'salmonpot',n:'סלמון ותפוח אדמה בתנור',from:6,ing:['salmon','potato'],extra:'מעט שמן זית',steps:['חותכים תפוח אדמה לרצועות ואופים ב-200 מעלות כ-15 דקות.','מוסיפים לתבנית נתח סלמון בלי עור ואופים עוד 12–15 דקות, עד שהדג מבושל לגמרי.','מפוררים את הדג ובודקים באצבעות שאין עצמות.'],serve:'פתיתי דג ורצועות תפוח אדמה רכות.'},
+{id:'ptitimpump',n:'פתיתים עם דלעת',from:6,ing:['ptitim','pumpkin'],steps:['מבשלים קוביות דלעת במים עד שהן רכות, ומועכים.','מבשלים פתיתים לפי ההוראות, בלי מלח.','מערבבים את הפתיתים עם הדלעת המעוכה.'],serve:'בכפית או בידיים.'},
+{id:'pancake',n:'פנקייק בננה וביצה',from:6,ing:['banana','egg','oats'],extra:'מעט שמן',steps:['מועכים בננה בשלה וטורפים עם ביצה ו-2 כפות שיבולת שועל דקה.','יוצקים פנקייקים קטנים למחבת משומנת קלות.','מטגנים משני הצדדים עד שהם מבושלים לגמרי.'],serve:'חותכים לרצועות, או נותנים פנקייק קטן שלם.'},
+{id:'lentilsoup',n:'מרק עדשים כתומות סמיך',from:6,ing:['lentils','carrot','sweetpotato'],steps:['חותכים גזר ובטטה לקוביות.','מבשלים עם חצי כוס עדשים כתומות ו-3 כוסות מים כ-25 דקות, עד שהכול רך.','מועכים או טוחנים למרק סמיך.'],serve:'סמיך בכפית. אפשר לטבול בו רצועת טוסט.'},
+{id:'shakshuka',n:'שקשוקה רכה',from:9,ing:['tomato','egg'],extra:'מעט שמן זית',steps:['מגררים 3 עגבניות בשלות ומבשלים במחבת כ-10 דקות.','שוברים ביצה לתוך הרוטב, מכסים ומבשלים עד שהחלמון קשה לגמרי.','מועכים את הביצה לתוך הרוטב.'],serve:'בכפית, או עם רצועות לחם לטבילה.'}];
+const fOf=id=>F.find(f=>f.id===id);
+function recAl(r){return [...new Set(r.ing.flatMap(id=>fOf(id).al||[]))].map(a=>ALLERGENS.find(x=>x.id===a).n)}
+let rf="all";const BF=new Set(["oatbanana","yogberry","avotoast","pancake","avobanana","eggavo","semopear","bakedapple","tahinitoast","zuccomelet","shakshuka"]),QK=new Set(["yogberry","avotoast","avobanana","tzatziki","tahinitoast","oatbanana"]);
+function myMeals(){const ms=S.meals||[];if(!ms.length)return `<section class='card'><h3 style='font-size:1.15rem;margin-bottom:6px'>הארוחות שלי</h3><p class='note' style='margin:0'>ארוחה שחוזרת על עצמה אפשר לשמור ולרשום בלחיצה אחת. בלשונית מאכלים לוחצים "רישום כמה יחד", בוחרים את המאכלים ושומרים כארוחה קבועה.</p></section>`;
+ return `<section class='card'><h3 style='font-size:1.15rem;margin-bottom:6px'>הארוחות שלי</h3><p class='note' style='margin:0 0 6px'>לחיצה על ארוחה פותחת רישום של כל המאכלים שבה.</p><div class='list'>${ms.map(m=>{const fs=m.ids.map(fOf).filter(Boolean);return `<div style='display:flex;gap:8px;align-items:center'><button class='row' type='button' data-meal='${m.id}' style='flex:1;min-width:0'>${fs.slice(0,3).map(dot).join('')}<span class='t'><b>${esc(m.n)}</b><span style='white-space:normal'>${fs.map(f=>esc(f.n)).join(', ')}</span></span></button><button type='button' class='del' data-mealdel='${m.id}'>מחיקה</button></div>`}).join('')}</div></section>`}
+function vMeals(){const t=triedSet(),RF=[["all","הכול"],["ready","ממה שכבר טעמנו"],["bf","ארוחת בוקר"],["quick","עד 10 דקות"],["iron","עשיר בברזל"],["noal","בלי אלרגנים"]],list=RECIPES.filter(r=>rf==="all"||(rf==="ready"?r.ing.every(i=>t.has(i)):rf==="bf"?BF.has(r.id):rf==="quick"?QK.has(r.id):rf==="iron"?r.ing.some(i=>IRON.has(i)):!recAl(r).length));return `${myMeals()}<section class='card'><h3 style='font-size:1.15rem;margin-bottom:6px'>רעיונות לארוחות</h3><p style='margin:0;color:var(--muted)'>מתכונים פשוטים מהמאכלים שבמאגר, בלי מלח ובלי סוכר.</p></section>${(()=>{const s=curStage(ageMonths());return COMBO[s]?`<section class='card'>${comboHtml(s).replace(COMBO[s].t,'שילובים לשלב שלכם'+(s===1?' (אחרי השבוע הראשון, הכול מעוך)':''))}</section>`:''})()}<div class='filters' role='group' aria-label='סינון רעיונות'>${RF.map(([k,n])=>`<button type='button' data-rf='${k}' aria-pressed='${rf===k}'>${n}</button>`).join('')}</div><p class='count'>${list.length===1?'רעיון אחד':list.length+' רעיונות'}</p><div class='rec-grid'>${list.map(r=>`<button class='rec' type='button' data-recipe='${r.id}'><span class='rec-art'>${r.ing.slice(0,3).map(id=>dot(fOf(id))).join('')}</span><b>${r.n}</b><span class='tags'><span class='tag done'>מגיל ${r.from} חודשים</span>${recAl(r).length?`<span class='tag al'>אלרגן</span>`:''}</span></button>`).join('')||`<p class='empty'>אין עדיין רעיונות בסינון הזה.</p>`}</div>`}
+function mealsFor(f){const r=RECIPES.filter(r=>r.ing.includes(f.id));return r.length?`<div class='pairs'><b>רעיונות לארוחה</b><div class='list'>${r.map(x=>`<button class='row' type='button' data-recipe='${x.id}'><span class='t'><b>${x.n}</b><span>מגיל ${x.from} חודשים · ${x.ing.map(id=>fOf(id).n).join(', ')}</span></span></button>`).join('')}</div></div>`:''}
+function openRecipe(id){const r=RECIPES.find(x=>x.id===id),al=recAl(r),t=triedSet();pick=null;
+ layer.innerHTML=`<div class='scrim' data-close></div><div class='sheet' role='dialog' aria-modal='true' aria-labelledby='rc-t'><div class='in'><div class='grab'></div><div class='art rec-hero'>${r.ing.map(id=>dot(fOf(id))).join('')}</div><div class='sheet-head'><div><h2 id='rc-t'>${r.n}</h2><div class='tags'><span class='tag done'>מגיל ${r.from} חודשים</span>${al.length?`<span class='tag al'>אלרגן: ${al.join(', ')}</span>`:''}</div></div><button class='x' type='button' data-close aria-label='סגירה'>×</button></div><div class='pairs'><b>מה צריך</b><div class='pair-row'>${r.ing.map(id=>{const x=fOf(id);return `<button type='button' data-food='${x.id}'>${dot(x)}<span>${x.n}</span>${t.has(x.id)?'':`<em>עוד לא טעמנו</em>`}</button>`}).join('')}</div>${r.extra?`<p class='note' style='margin:0'>ועוד: ${r.extra}</p>`:''}</div><div class='pairs'><b>איך מכינים</b><ol class='clean'>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><div class='box tip'><b>איך מגישים:</b> ${r.serve}</div>${al.length?`<div class='box al'><b>יש כאן אלרגן: ${al.join(', ')}.</b> מכינים רק אחרי שכל אחד מהם כבר הוכנס בנפרד (בלשונית אלרגנים).</div>`:''}${disc()}</div></div>`;
+ layer.querySelector('.x').focus()}
+const ALPREF={milk:'yogurt',egg:'egg',peanut:'peanutbutter',sesame:'tahini',nuts:'nuts',fish:'salmon',wheat:'bread',soy:'tofu',kiwi:'kiwi',celery:'celeriac',mustard:'mustard',lupin:'lupin'};
+function nextAllergen(){let best=null;ALLERGENS.forEach(a=>{if(hadReaction(a.id))return;const d=alDays(a.id);if(!d.length||d.length>=3)return;const last=d[d.length-1];if(!best||last>best.last)best={id:a.id,c:d.length,last,food:fOf(ALPREF[a.id])||F.find(f=>(f.al||[]).includes(a.id)),name:a.n}});return best}
+function alPlan(){const m=ageMonths();if(m!=null&&gm(m)<6)return '';const n=nextAllergen();if(!n){if(ALLERGENS.every(a=>hadReaction(a.id)||alCount(a.id)>=3))return `<section class='card'><h3 style='font-size:1.15rem;margin-bottom:6px'>הצעד הבא</h3><p style='margin:0'>כל האלרגנים הוכנסו. ממשיכים לתת אותם באופן קבוע.</p></section>`;
+ return `<section class='card plan'><h3 style='font-size:1.15rem;margin-bottom:6px'>במה מתחילים?</h3><p style='margin:0 0 6px'>אין סדר מחייב. בוחרים ברשימה למטה את האלרגן שמתאים לכם, ומכניסים אותו לבד.</p><ol class='clean'><li>נותנים כמות קטנה בבוקר או בצהריים, ביום בלי מאכלים חדשים אחרים.</li><li>נשארים ליד התינוק ועוקבים כשעתיים.</li><li>אם הכול בסדר, נותנים שוב מחר ומחרתיים: 3 ימים ברצף. אם יום נפסח, פשוט ממשיכים למחרת.</li><li>אחרי 3 ימים משאירים את המאכל בתפריט באופן קבוע, ובוחרים את האלרגן הבא.</li></ol></section>`}
+ return `<section class='card plan'><div class='sec-title'><h3>ממשיכים: ${n.name}</h3><span class='tag age'>יום ${n.c+1} מתוך 3</span></div><button class='row' type='button' data-food='${n.food.id}'>${dot(n.food)}<span class='t'><b>${n.food.n}</b><span style='white-space:normal'>${esc(n.food.s[stageIdx(m)])}</span></span></button><ol class='clean'><li>נותנים כמות קטנה בבוקר או בצהריים, ביום בלי מאכלים חדשים אחרים.</li><li>נשארים ליד התינוק ועוקבים כשעתיים.</li><li>אם הכול בסדר, נותנים שוב מחר ומחרתיים: 3 ימים ברצף. אם יום נפסח, פשוט ממשיכים למחרת.</li><li>אחרי 3 ימים משאירים את המאכל בתפריט באופן קבוע.</li></ol><button class='btn' type='button' data-food='${n.food.id}'>פתיחה ורישום טעימה</button></section>`}
+function weekPlan(m){const t=triedSet(),a=Math.max(m||6,6),ok=F.filter(f=>!t.has(f.id)&&!f.custom&&f.from<=a&&f.choke<2),out=[];const add=f=>{if(f&&!out.includes(f))out.push(f)};const plain=f=>!(f.al||[]).length;
+ add(ok.find(f=>IRON.has(f.id)&&plain(f)));add(ok.find(f=>f.cat==='veg'));add(ok.find(f=>f.cat==='fruit'));
+ const na=nextAllergen();if(na&&na.food&&!t.has(na.food.id)&&na.food.from<=a)add(na.food);
+ ok.forEach(f=>{if(out.length<4&&plain(f))add(f)});return out.slice(0,4)}
+D.leaf=c=>`<path d='M24 44V22' stroke='#6E8B3D' stroke-width='3' stroke-linecap='round'/><path d='M24 5q15 9 12 24q-5 9-12 7q-7 2-12-7q-3-15 12-24z' fill='${c}'/><path d='M24 12v20' stroke='#fff' stroke-opacity='.35' stroke-width='2' stroke-linecap='round'/>`;
+D.mush=c=>`<rect x='19' y='22' width='10' height='18' rx='4' fill='#F1EAD6' stroke='#2E2A22' stroke-opacity='.12'/><path d='M5 24a19 15 0 0 1 38 0z' fill='${c}'/>`;
+const MORE=[
+['eggplant','חציל','veg',6,0,'scw','אפוי או קלוי עד שהוא רך מאוד, ברצועות בלי קליפה, או מעוך.','קוביות רכות.','כמו המשפחה, מבושל.'],
+['pepper','פלפל אדום','veg',6,1,'scs','קלוי או מבושל רך, קלוף, ברצועות רחבות.','מבושל, בקוביות קטנות.','נא – פרוס דק מאוד או קצוץ דק עד גיל 5. מבושל – כמו המשפחה.',{c:'פלפל נא הוא קשה. עד גיל שנה מגישים אותו מבושל ורך.'}],
+['greenbeans','שעועית ירוקה','veg',6,0,'wcw','תרמילים שלמים מבושלים רכים מאוד.','חתוכה לחתיכות קטנות ורכות.','כמו המשפחה, מבושלת.'],
+['beet','סלק','veg',6,0,'scc','מבושל רך, ברצועות או מגורר.','קוביות קטנות מבושלות.','מבושל בקוביות, או נא מגורר דק.'],
+['spinach','תרד','veg',6,0,'mmw','מבושל וקצוץ דק, בתוך חביתה (אחרי שביצה הוכנסה) או מעורבב בדייסה.','קצוץ ומבושל, בתוך קציצות או פסטה.','מבושל, כמו המשפחה.'],
+['mushroom','פטריות','veg',6,1,'scc','מבושלות רכות, פרוסות לרצועות.','מבושלות, קצוצות לחתיכות קטנות.','מבושלות, חתוכות.',{c:'פטרייה שלמה היא עגולה וחלקלקה. תמיד חותכים ומבשלים.'}],
+['onion','בצל','veg',6,0,'mcw','מבושל רך מאוד בתוך תבשיל.','מבושל, קצוץ.','מבושל, כמו המשפחה.'],
+['kohlrabi','קולורבי','veg',6,1,'sgg','מבושל רך, ברצועות.','מבושל בקוביות, או נא מגורר דק.','נא – מגורר או פרוס דק מאוד.',{c:'ירק קשה כשהוא נא. עד גיל 5 מגישים מבושל או מגורר.'}],
+['cabbage','כרוב','veg',6,0,'mcw','מבושל רך מאוד וקצוץ דק.','מבושל, קצוץ.','מבושל. נא – קצוץ דק מאוד.'],
+['fennel','שומר','veg',6,1,'scg','מבושל או אפוי רך, ברצועות.','מבושל בקוביות קטנות.','מבושל, או נא מגורר או פרוס דק מאוד עד גיל 5.',{c:'קשה וסיבי כשהוא נא.'}],
+['okra','במיה','veg',6,0,'wcw','מבושלת רכה מאוד, שלמה לאחיזה.','מבושלת, חתוכה לחתיכות.','כמו המשפחה, בתבשיל.'],
+['olives','זיתים','veg',9,2,'xqq','עדיין לא: מלוחים מאוד.','בלי גלעין, חתוכים לרבעים, כמות קטנה.','בלי גלעין, חתוכים לרבעים עד גיל 5.',{c:'זית שלם הוא עגול וחלקלק, ויש בו גלעין. תמיד מגלענים וחותכים לרבעים.'}],
+['asparagus','אספרגוס','veg',6,0,'wcw','גבעול שלם מבושל רך מאוד.','חתוך לחתיכות קטנות ורכות.','מבושל, כמו המשפחה.'],
+['melon','מלון','fruit',6,0,'scw','רצועות של מלון בשל ורך, בלי קליפה.','קוביות קטנות.','כמו המשפחה.'],
+['plum','שזיף','fruit',6,0,'scw','שזיף בשל ורך, קלוף, ברצועות, בלי גלעין.','קוביות קטנות.','חתוך, בלי גלעין.'],
+['apricot','משמש','fruit',6,0,'scw','משמש בשל חצוי בלי גלעין, או מעוך.','קוביות קטנות.','חצוי, בלי גלעין.'],
+['nectarine','נקטרינה','fruit',6,0,'scw','רצועות של פרי בשל ורך, בלי גלעין.','קוביות קטנות.','כמו המשפחה, בלי הגלעין.'],
+['orange','תפוז','fruit',6,1,'ccw','פלחים בלי קרום ובלי גרעינים, חתוכים לחתיכות.','פלחים חתוכים לחתיכות.','פלחים חתוכים לשניים, בלי גרעינים.',{c:'הקרום והגרעינים עלולים להיתקע. מסירים אותם בגיל הצעיר.'}],
+['persimmon','אפרסמון','fruit',6,0,'scw','אפרסמון בשל ורך מאוד, קלוף, ברצועות או מעוך.','קוביות קטנות.','כמו המשפחה, קלוף.'],
+['fig','תאנה','fruit',6,0,'qcq','תאנה בשלה ורכה, חתוכה לרבעים לאורך.','קוביות קטנות.','חתוכה לרבעים.'],
+['cherry','דובדבן','fruit',6,2,'qqq','בלי גלעין, חתוך לרבעים או מעוך.','בלי גלעין, חתוך לרבעים.','בלי גלעין, חתוך לרבעים עד גיל 5.',{c:'דובדבן שלם הוא עגול ויש בו גלעין. תמיד מגלענים וחותכים.'}],
+['pineapple','אננס','fruit',6,1,'scc','רצועות דקות של אננס בשל מאוד, בלי הליבה הקשה.','קוביות קטנות ודקות.','חתיכות קטנות, בלי הליבה.',{c:'אננס סיבי וקשה יחסית. בוחרים בשל מאוד ומסירים את הליבה.'}],
+['raspberry','פטל','fruit',6,0,'mww','מעוך קלות בין האצבעות.','שלם או חצוי.','כמו המשפחה.'],
+['guava','גויאבה','fruit',6,1,'mcc','בשלה מאוד, מעוכה ומסוננת מהגרעינים.','קוביות קטנות בלי החלק עם הגרעינים.','חתוכה, עדיף בלי הגרעינים.',{c:'הגרעינים קטנים וקשים.'}],
+['raisins','צימוקים','fruit',6,2,'mcc','מושרים במים חמים ומעוכים, בתוך דייסה.','מושרים וקצוצים דק.','קצוצים עד גיל 5.',{c:'צימוק שלם קטן, דביק וקשה ללעיסה. משרים וקוצצים.'}],
+['papaya','פפאיה','fruit',6,0,'scw','רצועות של פרי בשל, בלי קליפה וגרעינים.','קוביות קטנות.','כמו המשפחה.'],
+['pomelo','פומלה','fruit',6,0,'ccw','פלחים בלי קרום, מפוררים לחתיכות קטנות.','פלחים מפוררים.','כמו המשפחה, בלי הקרום.'],
+['coconut','קוקוס','fruit',6,0,'mmm','קוקוס טחון לא ממותק, מעורבב בדייסה.','טחון, בתוך פנקייק או דייסה.','טחון. חתיכות קוקוס קשות – לא עד גיל 5.'],
+['quinoa','קינואה','grain',6,0,'mmw','מבושלת רכה, מעורבבת עם ירק מעוך כדי שתידבק.','מבושלת, בכפית או בקציצות.','כמו המשפחה.'],
+['buckwheat','כוסמת','grain',6,0,'mmw','מבושלת רכה כדייסה.','מבושלת, בכפית או בידיים.','כמו המשפחה.'],
+['bulgur','בורגול','grain',6,0,'mmw','מבושל רך, מעורבב עם ירק מעוך.','מבושל, בכפית או בידיים.','כמו המשפחה.',{a:['wheat']}],
+['pita','פיתה','grain',6,1,'scw','רצועות פיתה קלויה קלות, עם ממרח דק.','חתיכות קטנות.','כמו המשפחה.',{a:['wheat'],c:'פיתה רכה יכולה להתגבש לגוש בפה. קולים קלות.'}],
+['polenta','פולנטה','grain',6,0,'msw','דייסת תירס רכה.','פולנטה שהתקשתה, חתוכה לרצועות.','כמו המשפחה.'],
+['barley','גריסים','grain',6,0,'mmw','מבושלים רכים מאוד, בתוך מרק סמיך.','מבושלים רכים.','כמו המשפחה.'],
+['challah','חלה','grain',6,1,'scw','רצועות חלה קלויה קלות.','חתיכות קטנות.','כמו המשפחה.',{a:['wheat','egg'],t:'לרוב יש על החלה שומשום. בודקים לפני שמגישים.',c:'חלה רכה מתגבשת לגוש בפה. קולים קלות ונותנים חתיכות קטנות.'}],
+['ricecake','פריכיות אורז','grain',9,1,'xww','עדיין לא.','לא מומלץ: חטיף מעובד. אם בכל זאת – פריכית דקה לא מלוחה.','מדי פעם, לא מלוחה.',{t:'משרד הבריאות ממליץ להימנע מחטיפים, גם מחטיפים לתינוקות.',c:'בוחרים פריכית דקה שמתרככת מהר, ונותנים רק בישיבה.'}],
+['chia','זרעי צ׳יה','grain',6,0,'mmm','מושרים בנוזל עד שנוצר ג׳ל, בתוך דייסה או יוגורט.','מושרים, בתוך יוגורט.','מושרים. לא נותנים זרעים יבשים בכפית.'],
+['turkey','הודו','protein',6,1,'scc','הודו טחון בקציצה מוארכת ורכה.','טחון או קצוץ דק.','חתיכות קטנות ורכות.',{c:'בלי עצמות ובלי חתיכות יבשות וקשות.'}],
+['lamb','כבש','protein',6,1,'scc','טחון בקציצה רכה, או בשר שהתבשל לאט עד שהוא מתפרק.','טחון או מפורק לסיבים דקים.','חתיכות קטנות ורכות.',{c:'נתחים קשים קשה ללעוס. עדיף טחון או מבושל לאט.'}],
+['liver','כבד עוף','protein',6,0,'mcc','מבושל היטב ומעוך לממרח, כמות קטנה.','מבושל היטב, קצוץ דק.','מבושל היטב, חתוך קטן.',{t:'עשיר מאוד בוויטמין A, ולכן נותנים כמות קטנה ולא כל יום.'}],
+['tuna','טונה','protein',6,0,'mmw','טונה בהירה במים, מעוכה עם אבוקדו או יוגורט.','מפוררת, בתוך קציצות או פסטה.','כמו המשפחה.',{a:['fish'],t:'בוחרים טונה במים, ולא נותנים כל יום.'}],
+['whitefish','דג לבן','protein',6,1,'ccw','פתיתים רכים של דג מבושל, בלי עצמות.','פתיתים קטנים, או קציצת דג.','כמו המשפחה, בלי עצמות.',{a:['fish'],c:'בודקים היטב באצבעות שאין עצמות.'}],
+['sardines','סרדינים','protein',6,0,'mmw','סרדינים במים או בשמן. מסירים את עמוד השדרה ומועכים היטב את העצמות הרכות.','מעוכים, על טוסט או בתוך פסטה.','כמו המשפחה.',{a:['fish']}],
+['beans','שעועית לבנה','protein',6,1,'mmw','מבושלת רכה מאוד ומעוכה.','מבושלת, מעוכה קלות בין האצבעות.','מבושלת רכה, מעוכה קלות בין האצבעות עד גיל 5.',{c:'קטנית שלמה היא עגולה. מועכים קלות בגיל הצעיר.'}],
+['falafel','פלאפל','protein',9,1,'xcc','עדיין לא: קשה ופריך מבחוץ.','פלאפל אפוי ורך, מפורר לחתיכות קטנות.','מפורר או חצוי.',{c:'כדור פלאפל שלם הוא קשה ועגול. מפוררים אותו.'}],
+['schnitzel','שניצל','protein',9,1,'xsc','עדיין לא.','שניצל ביתי אפוי ורך, ברצועות דקות.','חתיכות קטנות.',{a:['wheat','egg'],t:'פירורי לחם עלולים להכיל שומשום. בודקים ברכיבים.',c:'ציפוי קשה ובשר יבש קשה ללעוס. מכינים רך וחותכים קטן.'}],
+['edamame','אדממה','protein',6,2,'mmq','פולים מבושלים בלי התרמיל, מעוכים.','פולים מעוכים קלות.','פולים חצויים או מעוכים עד גיל 5.',{a:['soy'],c:'פולי סויה שלמים עגולים וקשים. מועכים או חוצים.'}],
+['labneh','לבנה','dairy',6,0,'ppw','מרוחה דק על רצועת טוסט, או בכפית.','מרוחה על פיתה, או בכפית.','כמו המשפחה.',{a:['milk'],t:'בוחרים לבנה עם פחות מלח.'}],
+['butter','חמאה','dairy',6,0,'ppw','כמות קטנה בבישול, או מרוחה דק על טוסט.','כמו בשלב הקודם.','כמו המשפחה.',{a:['milk']}],
+['feta','גבינה בולגרית','dairy',9,0,'xcc','עדיין לא: מלוחה מאוד.','כמות קטנה, מפוררת.','מפוררת, בכמות קטנה.',{a:['milk'],t:'גבינה מלוחה. נותנים מעט.'}],
+['ricotta','ריקוטה','dairy',6,0,'mpw','בכפית, או מרוחה על טוסט.','כמו בשלב הקודם, או בתוך פסטה.','כמו המשפחה.',{a:['milk']}],
+['mozzarella','מוצרלה','dairy',6,1,'scc','מגוררת ונמסה בתוך מנה, או רצועות דקות.','קוביות קטנות או מגוררת.','חתיכות קטנות. כדורי מוצרלה קטנים – חתוכים לרבעים.',{a:['milk'],c:'כדור מוצרלה שלם הוא עגול וגמיש. חותכים לרבעים.'}],
+['almondbutter','חמאת שקדים','allergen',6,1,'ppp','מדוללת במים או ביוגורט, או מרוחה דק מאוד.','מרוחה דק על טוסט.','מרוחה דק. לא גוש מהכפית.',{a:['nuts'],c:'גוש של ממרח דביק עלול להיתקע. מרוחה דק או מדוללת בלבד.'}]
+];
+MORE.forEach(r=>{const o=r[9]||{};F.push({id:r[0],n:r[1],cat:r[2],from:r[3],choke:r[4],s:[r[6],r[7],r[8]],al:o.a,chokeNote:o.c,tip:o.t});FM[r[0]]=r[5]});
+Object.assign(A,{eggplant:['long','#5B3A6E'],pepper:['round','#D8362E'],greenbeans:['long','#6FA04A'],beet:['round','#8E2A52'],spinach:['leaf','#4F8A3C'],mushroom:['mush','#B58A62'],onion:['round','#D9A86A'],kohlrabi:['round','#B9D48A'],cabbage:['leaf','#A9CF8A'],fennel:['round','#DDE8BE'],okra:['long','#6F9A3C'],olives:['cluster','#55602A'],asparagus:['long','#7FAE4A'],melon:['wedge','#F2B56B','#C9D48A'],plum:['round','#6B3A7A'],apricot:['round','#F2A23A'],nectarine:['round','#E8663A'],orange:['round','#F2941E'],persimmon:['round','#F2761E'],fig:['pear','#6B3A6E'],cherry:['cluster','#B8243A'],pineapple:['oval','#F2C83A'],raspberry:['cluster','#D8456A'],guava:['pear','#C9D46A'],raisins:['cluster','#5B3A2E'],papaya:['oval','#F28C4A'],pomelo:['round','#E9DC7A'],coconut:['bowl','#FBF7EC'],quinoa:['bowl','#E9DDB8'],buckwheat:['bowl','#9A6B42'],bulgur:['bowl','#D9B26A'],pita:['oval','#EBCF9A'],polenta:['bowl','#F2CF4A'],barley:['bowl','#E3CFA4'],challah:['bread','#F2D08A','#B9793A'],ricecake:['patty','#DDD3B8','#F3ECD8'],chia:['bowl','#5A5A58'],turkey:['drum','#D9A06A'],lamb:['patty','#7A4630','#9A5B45'],liver:['oval','#6B2E2A'],tuna:['fish','#C9A99A'],whitefish:['fish','#B9C6D0'],sardines:['fish','#8FA6B8'],beans:['cluster','#D9C7A0'],falafel:['cluster','#9A7A3A'],schnitzel:['oval','#D9A04A'],edamame:['long','#7FB04A'],labneh:['bowl','#FFFFFF'],butter:['cube','#F7E08A'],feta:['cube','#FBF7EC'],ricotta:['bowl','#FBF7EC'],mozzarella:['patty','#DDD3B8','#FBF7EC'],almondbutter:['jar','#C99A5A','#6B4A2B']});
+Object.assign(NUT,{eggplant:'סיבים',pepper:'ויטמין C',greenbeans:'סיבים וויטמין C',beet:'חומצה פולית',spinach:'חומצה פולית וויטמין K',mushroom:'ויטמיני B',kohlrabi:'ויטמין C',cabbage:'ויטמין C וויטמין K',fennel:'ויטמין C',okra:'סיבים',olives:'שומן בריא, והרבה מלח',asparagus:'חומצה פולית',melon:'ויטמין A וויטמין C',plum:'סיבים',apricot:'ויטמין A',nectarine:'ויטמין C',orange:'ויטמין C',persimmon:'ויטמין A',fig:'סיבים',cherry:'נוגדי חמצון',pineapple:'ויטמין C',raspberry:'סיבים וויטמין C',guava:'ויטמין C',raisins:'סוכר טבעי וסיבים',papaya:'ויטמין C',pomelo:'ויטמין C',coconut:'שומן',quinoa:'חלבון מהצומח',buckwheat:'פחמימות וסיבים',bulgur:'פחמימות וסיבים',pita:'פחמימות',polenta:'פחמימות',barley:'סיבים',challah:'פחמימות',ricecake:'פחמימות',chia:'סיבים ואומגה 3',turkey:'חלבון, ברזל ואבץ',lamb:'חלבון, ברזל ואבץ',liver:'ברזל, ויטמין A וויטמין B12',tuna:'חלבון',whitefish:'חלבון',sardines:'אומגה 3, סידן וחלבון',beans:'חלבון מהצומח, ברזל וסיבים',falafel:'חלבון מהצומח',schnitzel:'חלבון',edamame:'חלבון מהצומח',labneh:'חלבון וסידן',butter:'שומן',feta:'סידן, והרבה מלח',ricotta:'חלבון וסידן',mozzarella:'חלבון וסידן',almondbutter:'שומן בריא וחלבון'});
+Object.assign(PAIR,{quinoa:['pumpkin','chicken','avocado'],labneh:['pita','cucumber','tomato'],pita:['hummus','labneh','avocado'],tuna:['avocado','pasta','potato'],spinach:['egg','potato','ricotta'],eggplant:['tahini','tomato','egg'],beet:['yogurt','potato','lentils'],turkey:['sweetpotato','rice','zucchini'],beans:['rice','tomato','carrot'],bulgur:['lentils','tomato','zucchini'],melon:['cottage','yogurt','watermelon'],whitefish:['potato','carrot','rice'],ricotta:['pasta','spinach','pear'],polenta:['cheese','mushroom','tomato'],buckwheat:['onion','mushroom','egg'],liver:['onion','potato','rice'],pepper:['egg','rice','chicken'],mushroom:['egg','pasta','rice'],lamb:['rice','eggplant','potato'],challah:['egg','avocado','cottage'],apricot:['yogurt','oats','cottage'],plum:['yogurt','oats','cottage'],persimmon:['yogurt','oats','banana'],raspberry:['yogurt','oats','banana'],chia:['yogurt','banana','strawberry'],okra:['tomato','rice','beef'],greenbeans:['potato','chicken','tomato'],sardines:['bread','potato','tomato'],almondbutter:['banana','oats','bread']});
+['turkey','lamb','liver','beans','sardines'].forEach(x=>IRON.add(x));
+const MORE2=[
+['leek','כרישה','veg',6,0,'mcw','מבושלת רכה מאוד וקצוצה, בתוך תבשיל או חביתה.','מבושלת, קצוצה לחתיכות קטנות.','מבושלת, כמו המשפחה.'],
+['celery','סלרי','veg',6,1,'mgg','מבושל רך בתוך מרק, ומעוך. לא נא.','מבושל וקצוץ דק, או נא מגורר דק.','נא – מגורר או פרוס דק מאוד עד גיל 5.',{a:['celery'],c:'סלרי נא קשה וסיבי, והסיבים עלולים להיתקע.'}],
+['celeriac','סלרי שורש','veg',6,0,'scc','מבושל רך, ברצועות או מעוך.','קוביות רכות.','מבושל, כמו המשפחה.',{a:['celery']}],
+['parsnip','פטרוזיליה שורש','veg',6,1,'scg','מבושלת רכה מאוד ברצועות, או מעוכה.','קוביות מבושלות רכות.','מבושלת, או נאה מגוררת דק.',{c:'כשהיא נאה היא קשה. מגישים מבושלת ורכה.'}],
+['turnip','לפת','veg',6,0,'scc','מבושלת רכה, ברצועות או מעוכה.','קוביות רכות.','מבושלת, כמו המשפחה.'],
+['radish','צנונית','veg',6,2,'ggg','מגוררת דק, מעורבבת ביוגורט או במאכל רך.','מגוררת דק.','מגוררת או פרוסה דק מאוד עד גיל 5.',{c:'צנונית נאה היא עגולה וקשה. מגררים אותה.'}],
+['chard','מנגולד','veg',6,0,'mmw','מבושל וקצוץ דק, בתוך תבשיל, קציצות או דייסה.','מבושל וקצוץ.','מבושל, כמו המשפחה.'],
+['kale','קייל','veg',6,1,'mmw','מבושל וקצוץ דק מאוד, בתוך תבשיל או חביתה.','מבושל וקצוץ דק.','מבושל, או נא קצוץ דק מאוד.',{c:'עלים נאים וקשים עלולים להידבק לחך. מבשלים וקוצצים.'}],
+['lettuce','חסה','veg',6,1,'xgw','לא מומלץ עדיין: עלים נאים נדבקים לחך.','קצוצה דק מאוד, בתוך סלט רך.','קצוצה, כמו המשפחה.',{c:'עלה שלם ודק עלול להידבק לחך ולגרום להשתנקות.'}],
+['artichoke','ארטישוק','veg',6,0,'mcw','לבבות ארטישוק מבושלים רכים, מעוכים או ברצועות.','קוביות רכות של לבבות.','כמו המשפחה.'],
+['brussels','כרוב ניצנים','veg',6,1,'mqq','מבושל רך ומעוך.','מבושל, חתוך לרבעים.','מבושל, חתוך לרבעים או לחצאים עד גיל 5.',{c:'כרוב ניצנים שלם עגול וקשה. מבשלים וחותכים.'}],
+['butternut','דלעת ערמונים','veg',6,0,'scw','אפויה או מבושלת רכה, ברצועות או מעוכה.','קוביות רכות.','כמו המשפחה.'],
+['cherrytomato','עגבניות שרי','veg',6,2,'qqq','בשלות ורכות, חתוכות לרבעים לאורך או מעוכות.','חתוכות לרבעים לאורך.','חתוכות לרבעים לאורך עד גיל 5.',{c:'עגבנייה שרי שלמה היא בגודל שעלול לחסום את קנה הנשימה. חותכים תמיד.'}],
+['snowpeas','אפונת שלג','veg',6,1,'wcc','תרמיל שלם מבושל רך מאוד.','מבושלת, חתוכה לחתיכות קטנות.','מבושלת, או נאה חתוכה דק.',{c:'תרמיל נא קשה וסיבי. מבשלים עד שהוא רך.'}],
+['herbs','עשבי תיבול','veg',6,0,'mmw','פטרוזיליה, שמיר או כוסברה קצוצים דק מאוד בתוך מאכל.','קצוצים, בתוך מאכלים.','כמו המשפחה.'],
+['garlic','שום','veg',6,0,'mmw','מבושל, בכמות קטנה בתוך תבשיל.','מבושל בתוך מאכלים.','כמו המשפחה.'],
+['pickles','מלפפון חמוץ','veg',12,1,'xxs','לא מומלץ: מלוח מאוד.','לא מומלץ: מלוח מאוד.','כמות קטנה, פרוס דק.',{c:'קשה ופריך. פורסים דק.',t:'מלוח מאוד, ולכן נותנים רק מעט.'}],
+['lychee','ליצ׳י','fruit',6,2,'ccq','קלוף ובלי גלעין, חתוך לחתיכות קטנות מאוד.','קלוף ובלי גלעין, חתוך קטן.','בלי גלעין, חתוך לרבעים עד גיל 5.',{c:'ליצ׳י שלם חלקלק, עגול ובגודל של קנה הנשימה. תמיד מגלענים וחותכים.'}],
+['pomegranate','רימון','fruit',6,1,'mmw','גרגרים מעוכים, או מעט מיץ סחוט בתוך יוגורט.','גרגרים מעוכים קלות.','גרגרים, בהשגחה.',{c:'הגרגרים קטנים, והגרעין שבתוכם קשה. בגיל הצעיר מועכים.'}],
+['passionfruit','פסיפלורה','fruit',6,0,'mmw','הציפה מסוננת מהגרעינים, מעורבבת ביוגורט.','ציפה בתוך יוגורט או דייסה.','כמו המשפחה.'],
+['pricklypear','צבר','fruit',9,1,'xmc','עדיין לא: מלא גרעינים קשים.','מעוך ומסונן מהגרעינים.','חתוך לחתיכות קטנות.',{c:'יש בו הרבה גרעינים קשים.',t:'מנקים היטב את כל הקוצים לפני הקילוף.'}],
+['loquat','שסק','fruit',6,1,'scc','קלוף ובלי הגלעינים, ברצועות של פרי בשל ורך.','קוביות קטנות בלי הגלעינים.','חתוך, בלי הגלעינים.',{c:'גלעיני השסק גדולים וחלקלקים. מוציאים את כולם.'}],
+['mulberry','תות עץ','fruit',6,0,'mww','מעוך קלות בין האצבעות.','שלם, רך ובשל.','כמו המשפחה.'],
+['blackberry','פטל שחור','fruit',6,0,'mqw','מעוך קלות בין האצבעות.','חתוך לחצאים או לרבעים.','כמו המשפחה.'],
+['grapefruit','אשכולית','fruit',6,1,'ccw','פלחים בלי קרום ובלי גרעינים, מפוררים לחתיכות.','פלחים מפוררים.','פלחים חתוכים.',{c:'הקרום והגרעינים עלולים להיתקע. מסירים אותם.'}],
+['lemon','לימון','fruit',6,0,'www','מעט מיץ סחוט בתוך מאכל, לטעם.','מעט מיץ בתוך מאכלים.','כמו המשפחה.'],
+['quince','חבוש','fruit',6,0,'mcc','מבושל או אפוי עד שהוא רך מאוד, מעוך.','קוביות רכות מבושלות.','מבושל, חתוך.'],
+['applesauce','רסק תפוחים','fruit',6,0,'mmw','בכפית, או מעורבב בדייסה.','כמו בשלב הקודם.','כמו המשפחה.',{t:'עדיף רסק ביתי. רסק פירות בשקית למציצה הוא מזון מעובד ולא מומלץ.'}],
+['driedapricot','משמש מיובש','fruit',6,2,'mcc','מושרה במים חמים וטחון לממרח, בתוך דייסה.','מושרה וקצוץ דק מאוד.','קצוץ דק עד גיל 5.',{c:'פרי מיובש דביק וקשה ללעיסה. משרים וקוצצים.'}],
+['prunes','שזיפים מיובשים','fruit',6,2,'mcc','מושרים, בלי גלעין, טחונים לממרח.','מושרים וקצוצים דק מאוד.','קצוצים דק, בלי גלעין, עד גיל 5.',{c:'פרי מיובש דביק וקשה ללעיסה.',t:'יכולים לעזור כשיש עצירות.'}],
+['dragonfruit','פיטאיה','fruit',6,0,'scw','רצועות של פרי בשל, בלי קליפה.','קוביות קטנות.','כמו המשפחה.'],
+['carambola','קרמבולה','fruit',6,1,'scc','פרוסות דקות של פרי בשל, בלי הגרעינים.','קוביות קטנות.','חתוכה, בלי גרעינים.',{c:'פרי פריך. פורסים דק.',t:'כשיש בעיה בכליות לא נותנים קרמבולה.'}],
+['kumquat','קומקווט','fruit',9,2,'xqq','עדיין לא.','בלי גרעינים, חתוך לרבעים.','חתוך לרבעים עד גיל 5.',{c:'פרי עגול וקטן, בגודל של קנה הנשימה.'}],
+['juice','מיץ פירות','fruit',12,0,'xxw','לא נותנים.','לא נותנים.','לא מומלץ. אם בכלל – מעט, בכוס.',{n:'לא מומלץ לתת מיץ פירות לתינוקות. עדיף פרי שלם ומים.'}],
+['silan','סילאן','fruit',12,0,'xxp','לא מומלץ: זה סוכר.','לא מומלץ: זה סוכר.','כמות קטנה, מדי פעם. אין צורך לתת.'],
+['brownrice','אורז מלא','grain',6,0,'mmw','מבושל רך, מעוצב לכדורים קטנים.','מבושל, בכפית או בידיים.','כמו המשפחה.'],
+['millet','דוחן','grain',6,0,'mmw','מבושל רך כדייסה.','מבושל, בכפית או בקציצות.','כמו המשפחה.'],
+['freekeh','פריקה','grain',6,0,'mmw','מבושלת רכה מאוד, מעורבבת עם ירק מעוך.','מבושלת רכה.','כמו המשפחה.',{a:['wheat']}],
+['semolina','סולת','grain',6,0,'mmw','דייסת סולת רכה.','דייסה סמיכה.','כמו המשפחה.',{a:['wheat']}],
+['spelt','כוסמין','grain',6,1,'scw','לחם כוסמין קלוי קלות ברצועות, או פסטת כוסמין רכה.','חתיכות קטנות.','כמו המשפחה.',{a:['wheat'],t:'כוסמין הוא סוג של חיטה, ויש בו גלוטן.',c:'לחם רך מתגבש לגוש בפה. קולים קלות.'}],
+['noodles','אטריות','grain',6,0,'www','מבושלות רכות, חתוכות לחתיכות.','מבושלות, חתוכות קצר.','כמו המשפחה.',{a:['wheat'],t:'יש אטריות עם ביצה. בודקים ברכיבים.'}],
+['ricenoodles','אטריות אורז','grain',6,0,'www','מבושלות רכות, חתוכות לחתיכות.','מבושלות, חתוכות קצר.','כמו המשפחה.'],
+['tortilla','טורטייה','grain',6,1,'scw','רצועות של טורטייה רכה, עם ממרח דק שכבר הוכנס.','חתיכות קטנות.','כמו המשפחה.',{a:['wheat'],c:'בצק דק ורך יכול להתגבש לגוש בפה. חותכים לרצועות.'}],
+['matzah','מצה','grain',9,1,'xsw','עדיין לא: קשה ושבירה.','מצה מרוככת או מרוחה בממרח, בחתיכות.','כמו המשפחה.',{a:['wheat'],c:'שברי מצה יבשים חדים וקשים. נותנים בישיבה ובהשגחה.'}],
+['burekas','בורקס','grain',9,1,'xcc','עדיין לא: שמן ומלוח.','חתיכות קטנות של בצק עלים, מעט.','כמו המשפחה, מדי פעם.',{a:['wheat'],t:'יש בורקס עם גבינה, ביצה או שומשום. בודקים מה בפנים.'}],
+['bisli','ביסלי','grain',12,1,'xxw','לא מומלץ: מלוח ומעובד.','לא מומלץ: מלוח ומעובד.','כמות קטנה, מדי פעם, בישיבה.',{a:['wheat'],c:'חתיכות קשות. נותנים רק בישיבה ובהשגחה.'}],
+['popcorn','פופקורן','grain',12,2,'xxx','לא נותנים.','לא נותנים.','לא נותנים עד גיל 5.',{n:'פופקורן מסוכן לחנק. לא נותנים אותו עד גיל 5.'}],
+['flax','זרעי פשתן','grain',6,0,'mmm','טחונים, מעורבבים בדייסה או ביוגורט.','טחונים, בתוך מאכלים.','טחונים.'],
+['sunflower','גרעיני חמנייה','grain',6,2,'mpm','טחונים דק בתוך דייסה, או ממרח מדולל.','טחונים, או ממרח מרוח דק.','טחונים בלבד עד גיל 5.',{c:'גרעינים שלמים – לא נותנים עד גיל 5.'}],
+['chickpeas','גרגרי חומוס','protein',6,2,'mmm','מבושלים רכים מאוד ומעוכים.','מבושלים, מעוכים קלות בין האצבעות.','מעוכים קלות עד גיל 5.',{c:'גרגר שלם עגול וקשה יחסית. מועכים.'}],
+['blackbeans','שעועית שחורה','protein',6,1,'mmw','מבושלת רכה מאוד ומעוכה.','מבושלת, מעוכה קלות.','מבושלת רכה, מעוכה קלות עד גיל 5.',{c:'קטנית שלמה עגולה. מועכים קלות.'}],
+['redbeans','שעועית אדומה','protein',6,1,'mmw','מבושלת רכה מאוד ומעוכה.','מבושלת, מעוכה קלות.','מבושלת רכה, מעוכה קלות עד גיל 5.',{c:'קטנית שלמה עגולה. מועכים קלות.'}],
+['fava','פול','protein',6,1,'mmw','מבושל רך מאוד, בלי הקליפה, מעוך.','מבושל, מעוך קלות.','מבושל, כמו המשפחה.',{c:'פול שלם גדול וחלקלק. מקלפים ומועכים.',n:'אם לתינוק יש חסר באנזים G6PD (פאביזם), אסור לתת פול. אם לא בטוחים, שואלים את רופא הילדים לפני.'}],
+['tilapia','אמנון','protein',6,1,'ccw','פתיתים רכים של דג מבושל, בלי עצמות.','פתיתים קטנים, או קציצת דג.','כמו המשפחה, בלי עצמות.',{a:['fish'],c:'בודקים היטב באצבעות שאין עצמות.'}],
+['denis','דניס','protein',6,1,'ccw','פתיתים רכים של דג מבושל, בלי עצמות.','פתיתים קטנים, או קציצת דג.','כמו המשפחה, בלי עצמות.',{a:['fish'],c:'בודקים היטב באצבעות שאין עצמות.'}],
+['trout','פורל','protein',6,1,'ccw','פתיתים רכים של דג מבושל, בלי עצמות.','פתיתים קטנים, או קציצת דג.','כמו המשפחה, בלי עצמות.',{a:['fish'],c:'בודקים היטב באצבעות שאין עצמות.'}],
+['cod','בקלה','protein',6,1,'ccw','פתיתים רכים של דג מבושל, בלי עצמות.','פתיתים קטנים, או קציצת דג.','כמו המשפחה, בלי עצמות.',{a:['fish'],c:'בודקים היטב באצבעות שאין עצמות.'}],
+['chickensoup','מרק עוף','protein',6,0,'mmw','העוף והירקות מהמרק מעוכים, עם מעט מהנוזל.','עוף וירקות מהמרק בחתיכות קטנות ורכות.','כמו המשפחה.',{t:'בלי אבקת מרק. את המנה של התינוק מוציאים לפני שמוסיפים מלח.'}],
+['pastrami','פסטרמה ונקניק','protein',12,1,'xxs','לא מומלץ: מלוח ומעובד מאוד.','לא מומלץ: מלוח ומעובד מאוד.','אם בכלל – פרוסה דקה, קרועה לחתיכות.',{c:'פרוסה שלמה גמישה ועלולה להיתקע. קורעים לחתיכות קטנות.'}],
+['parmesan','פרמזן','dairy',9,0,'xgg','עדיין לא: מלוחה מאוד.','מגוררת, מעט, מעל מאכל.','מגוררת, מעט.',{a:['milk']}],
+['creamcheese','גבינת שמנת','dairy',6,0,'ppw','מרוחה דק על רצועת טוסט.','כמו בשלב הקודם.','כמו המשפחה.',{a:['milk']}],
+['leben','לבן ואשל','dairy',6,0,'mmw','בכפית, לא ממותק.','בכפית, אפשר עם פרי מעוך.','כמו המשפחה.',{a:['milk']}],
+['kefir','קפיר','dairy',6,0,'mmw','רגיל ולא ממותק, בכפית או מעורבב בדייסה.','בכפית או בכוס קטנה.','כמו המשפחה.',{a:['milk']}],
+['tzfatit','גבינה צפתית','dairy',9,0,'xcc','עדיין לא: מלוחה.','כמות קטנה, בקוביות קטנות.','כמו המשפחה, מעט.',{a:['milk']}],
+['goatcheese','גבינת עיזים','dairy',6,0,'pcw','רכה, מרוחה דק על טוסט.','מרוחה, או קוביות קטנות.','כמו המשפחה.',{a:['milk'],t:'חלבון חלב העיזים דומה לחלבון חלב הפרה. מי שאלרגי לאחד בדרך כלל אלרגי גם לשני.'}],
+['sourcream','שמנת חמוצה','dairy',6,0,'mmw','בכפית, או מעורבבת בירק מעוך.','כמו בשלב הקודם.','כמו המשפחה.',{a:['milk']}],
+['milky','מעדני חלב','dairy',9,0,'xmw','לא מומלץ: הרבה סוכר מוסף.','לא מומלץ. עדיף יוגורט רגיל.','מדי פעם, בכמות קטנה.',{a:['milk']}],
+['goatmilk','חלב עיזים כמשקה','dairy',12,0,'xxw','כמשקה – לא לפני גיל שנה.','כמשקה – עדיין לא.','מגיל שנה אפשר, בכוס.',{a:['milk'],n:'לא נותנים חלב עיזים כמשקה לפני גיל שנה.'}],
+['almonds','שקדים','allergen',6,2,'mpm','טחונים דק מאוד, בתוך דייסה או יוגורט.','טחונים, או ממרח מרוח דק.','טחונים בלבד. שלמים – לא עד גיל 5.',{a:['nuts'],c:'שקדים שלמים אסורים עד גיל 5.'}],
+['walnuts','אגוזי מלך','allergen',6,2,'mpm','טחונים דק מאוד, בתוך דייסה או יוגורט.','טחונים, או ממרח מרוח דק.','טחונים בלבד. שלמים – לא עד גיל 5.',{a:['nuts'],c:'אגוזים שלמים אסורים עד גיל 5.'}],
+['cashew','קשיו','allergen',6,2,'mpm','טחון דק מאוד, או ממרח קשיו מדולל.','טחון, או ממרח מרוח דק.','טחון בלבד. שלם – לא עד גיל 5.',{a:['nuts'],c:'קשיו שלם אסור עד גיל 5.'}],
+['pistachio','פיסטוקים','allergen',6,2,'mpm','טחונים דק מאוד, בתוך דייסה או יוגורט.','טחונים, או ממרח מרוח דק.','טחונים בלבד. שלמים – לא עד גיל 5.',{a:['nuts'],c:'פיסטוקים שלמים אסורים עד גיל 5.'}],
+['hazelnut','אגוזי לוז','allergen',6,2,'mpm','טחונים דק מאוד, בתוך דייסה או יוגורט.','טחונים, או ממרח מרוח דק.','טחונים בלבד. שלמים – לא עד גיל 5.',{a:['nuts'],c:'אגוזי לוז שלמים אסורים עד גיל 5.',t:'ממרחי שוקולד ולוז מכילים הרבה סוכר.'}],
+['peanuts','בוטנים שלמים','allergen',6,2,'mmm','שלמים – לא. טחונים דק בתוך מאכל – כן.','שלמים – לא. טחונים – כן.','שלמים – לא עד גיל 5.',{a:['peanut'],c:'בוטנים שלמים אסורים עד גיל 5.'}],
+['sesameseeds','זרעי שומשום','allergen',6,1,'mmw','טחונים, או מפוזרים מעט בתוך מאכל רך.','מפוזרים על מאכלים.','כמו המשפחה.',{a:['sesame'],c:'לא נותנים כפית זרעים יבשים. מפזרים מעט בתוך מאכל.'}],
+['halva','חלבה','allergen',12,1,'xxc','לא מומלץ: מתוקה מאוד.','לא מומלץ: מתוקה מאוד.','כמות קטנה, מדי פעם.',{a:['sesame'],c:'חלבה דביקה ומתפוררת. נותנים פירור קטן בישיבה.'}],
+['yellowpepper','פלפל צהוב','veg',6,1,'scc','רצועות רחבות אפויות או מאודות עד שהן רכות.','רצועות רכות או קוביות קטנות.','פרוס דק, גם נא.',{c:'פלפל נא קשה ופריך. עד גיל שנה מגישים אותו רך.'}],
+['greenpepper','פלפל ירוק','veg',6,1,'scc','רצועות רחבות אפויות או מאודות עד שהן רכות.','רצועות רכות או קוביות קטנות.','פרוס דק, גם נא.',{c:'פלפל נא קשה ופריך. עד גיל שנה מגישים אותו רך.'}],
+['greenonion','בצל ירוק','veg',6,0,'mcw','קצוץ דק ומבושל בתוך חביתה, פשטידה או תבשיל.','קצוץ דק, מבושל או בתוך מאכל.','קצוץ, כמו המשפחה.'],
+['waxbeans','שעועית צהובה','veg',6,1,'scc','תרמילים שלמים מבושלים רכים מאוד, לאחיזה.','חתיכות קטנות, מבושלות רכות.','מבושלת וחתוכה.',{c:'שעועית שלא התבשלה מספיק קשה לנגיסה. מבשלים עד שהיא נמעכת בין האצבעות.'}],
+['jartichoke','ארטישוק ירושלמי','veg',6,0,'mcc','מבושל או אפוי רך, ומעוך.','קוביות רכות.','כמו המשפחה.',{t:'עלול לגרום לגזים. מתחילים בכמות קטנה.'}],
+['delorit','דלורית','veg',6,0,'scc','רצועות אפויות רכות, או מעוכה.','קוביות רכות.','כמו המשפחה.'],
+['mustard','חרדל','allergen',6,0,'ppp','כמות קטנה מאוד, בקצה כפית, מעורבבת בתוך מאכל רך כמו פירה או קציצה.','כמות קטנה בתוך מאכל או רוטב.','כמות קטנה, כמו המשפחה.',{a:['mustard'],t:'חרדל קנוי מכיל מלח, ולכן משתמשים בכמות קטנה מאוד.'}],
+['lupin','תורמוס','allergen',9,2,'xmm','עדיין לא: תורמוס קנוי מלוח מאוד.','שוטפים ומשרים במים כמה שעות, מקלפים ומועכים היטב.','מקולף ומעוך או חצוי. שלם – לא עד גיל 5.',{a:['lupin'],c:'גרגר תורמוס שלם עגול וחלקלק. מועכים או חוצים עד גיל 5.',t:'מי שאלרגי לבוטנים עלול להיות אלרגי גם לתורמוס.'}],
+];
+Object.assign(A,{yellowpepper:['round','#F2C43A'],greenpepper:['round','#5E9A3A'],greenonion:['long','#7FB84A'],waxbeans:['long','#E9D25A'],jartichoke:['round','#C9A27A'],delorit:['round','#EBA24A'],mustard:['bowl','#D9B22A'],lupin:['bowl','#EDD87A']});
+Object.assign(NUT,{yellowpepper:'ויטמין C',greenpepper:'ויטמין C',greenonion:'ויטמין K',waxbeans:'סיבים',jartichoke:'סיבים וברזל',delorit:'ויטמין A',lupin:'חלבון וסיבים'});
+MORE2.forEach(r=>{const o=r[9]||{};F.push({id:r[0],n:r[1],cat:r[2],from:r[3],choke:r[4],s:[r[6],r[7],r[8]],al:o.a,chokeNote:o.c,tip:o.t,noNote:o.n});FM[r[0]]=r[5]});
+Object.assign(A,{leek:['long','#9DC26A'],celery:['long','#A9CF6A'],celeriac:['round','#E3D7B0'],parsnip:['carrot','#EEE0B8'],turnip:['round','#E9D8E8'],radish:['round','#D8456A'],chard:['leaf','#5E8A3A'],kale:['leaf','#3E6E3A'],lettuce:['leaf','#9DC86A'],artichoke:['round','#7F9A5A'],brussels:['round','#7FAE4A'],butternut:['pear','#E9A24A'],cherrytomato:['cluster','#E2402E'],snowpeas:['long','#7FB04A'],herbs:['leaf','#4F9A3C'],garlic:['round','#F1EAD6'],pickles:['long','#6F8A3C'],lychee:['round','#E8B0A8'],pomegranate:['round','#B8243A'],passionfruit:['round','#6B3A6E'],pricklypear:['oval','#E8663A'],loquat:['round','#F2A23A'],mulberry:['cluster','#4A2A4A'],blackberry:['cluster','#3A2A4A'],grapefruit:['round','#F28C6A'],lemon:['oval','#F2DC3A'],quince:['pear','#E9CC5A'],applesauce:['bowl','#E9D58A'],driedapricot:['oval','#E8943A'],prunes:['oval','#3A2A2E'],dragonfruit:['oval','#E2407A'],carambola:['oval','#F2D23A'],kumquat:['round','#F28A1E'],juice:['glass','#F2A23A'],silan:['jar','#5B2E1E','#6B4A2B'],brownrice:['bowl','#C9A86A'],millet:['bowl','#F2DC8A'],freekeh:['bowl','#8A8A4A'],semolina:['bowl','#F2E6B8'],spelt:['bread','#D9B27A','#9A6B3A'],noodles:['bowl','#F2D272'],ricenoodles:['bowl','#FBF7EC'],tortilla:['oval','#EBD49A'],matzah:['bread','#F2E0B0','#C9A06A'],burekas:['cheese','#E9B45A','#C98A3A'],bisli:['long','#D9A04A'],popcorn:['cluster','#F7EBC8'],flax:['bowl','#9A6B42'],sunflower:['cluster','#5A5A58'],chickpeas:['cluster','#E3C78A'],blackbeans:['cluster','#2E2A2E'],redbeans:['cluster','#8A2A2A'],fava:['cluster','#A9B85A'],tilapia:['fish','#C9C6C0'],denis:['fish','#B9C6D0'],trout:['fish','#D9907A'],cod:['fish','#E6E0D6'],chickensoup:['bowl','#E9C46A'],pastrami:['patty','#9A3A3A','#C25A5A'],parmesan:['cheese','#F2DC8A','#D9BE5A'],creamcheese:['bowl','#FFFFFF'],leben:['glass','#FFFFFF'],kefir:['glass','#FFFFFF'],tzfatit:['cube','#FBF7EC'],goatcheese:['cube','#FBF7EC'],sourcream:['bowl','#FFFFFF'],milky:['bowl','#C98A4A'],goatmilk:['glass','#FFFFFF'],almonds:['cluster','#C99A5A'],walnuts:['cluster','#8A5A34'],cashew:['cluster','#E9D3A0'],pistachio:['cluster','#9AB84A'],hazelnut:['cluster','#9A6A3A'],peanuts:['cluster','#D9A86A'],sesameseeds:['cluster','#E9DCB0'],halva:['cube','#D9C08A']});
+Object.assign(NUT,{leek:'ויטמין K',celery:'בעיקר מים וסיבים',celeriac:'סיבים',parsnip:'סיבים וחומצה פולית',turnip:'ויטמין C',radish:'ויטמין C',chard:'ויטמין K ומגנזיום',kale:'ויטמין K וויטמין C',lettuce:'בעיקר מים',artichoke:'סיבים',brussels:'ויטמין C וויטמין K',butternut:'ויטמין A',cherrytomato:'ויטמין C',snowpeas:'ויטמין C וסיבים',herbs:'ויטמין K וטעם, בלי מלח',garlic:'טעם, בלי מלח',pickles:'הרבה מלח',lychee:'ויטמין C',pomegranate:'ויטמין C ונוגדי חמצון',passionfruit:'ויטמין C וסיבים',pricklypear:'ויטמין C וסיבים',loquat:'ויטמין A',mulberry:'ויטמין C',blackberry:'סיבים וויטמין C',grapefruit:'ויטמין C',lemon:'ויטמין C, עוזר לספיגת ברזל',quince:'סיבים',applesauce:'סיבים',driedapricot:'ויטמין A וסיבים',prunes:'סיבים',dragonfruit:'ויטמין C',carambola:'ויטמין C',kumquat:'ויטמין C',juice:'סוכר',silan:'סוכר',brownrice:'פחמימות וסיבים',millet:'פחמימות ומגנזיום',freekeh:'סיבים וחלבון',semolina:'פחמימות',spelt:'פחמימות וסיבים',noodles:'פחמימות',ricenoodles:'פחמימות',tortilla:'פחמימות',matzah:'פחמימות',burekas:'שומן ומלח',bisli:'מעובד, עם הרבה מלח',popcorn:'סיבים',flax:'אומגה 3 וסיבים',sunflower:'ויטמין E ושומן בריא',chickpeas:'חלבון מהצומח, ברזל וסיבים',blackbeans:'חלבון מהצומח, ברזל וסיבים',redbeans:'חלבון מהצומח, ברזל וסיבים',fava:'חלבון מהצומח, ברזל וסיבים',tilapia:'חלבון',denis:'חלבון ואומגה 3',trout:'חלבון ואומגה 3',cod:'חלבון',chickensoup:'חלבון ונוזלים',pastrami:'מעובד, עם הרבה מלח',parmesan:'סידן, והרבה מלח',creamcheese:'שומן',leben:'חלבון וסידן',kefir:'חלבון וסידן',tzfatit:'סידן, וגם מלח',goatcheese:'חלבון וסידן',sourcream:'שומן',milky:'סוכר מוסף',goatmilk:'חלבון וסידן',almonds:'שומן בריא, ויטמין E וסידן',walnuts:'אומגה 3 ושומן בריא',cashew:'שומן בריא וברזל',pistachio:'שומן בריא וחלבון',hazelnut:'שומן בריא וויטמין E',peanuts:'שומן בריא וחלבון',sesameseeds:'סידן וברזל',halva:'סוכר ושומשום'});
+Object.assign(PAIR,{butternut:['lentils','rice','yogurt'],chickpeas:['tahini','rice','carrot'],tilapia:['potato','carrot','rice'],denis:['potato','zucchini','rice'],chickensoup:['ptitim','rice','noodles'],brownrice:['lentils','chicken','pumpkin'],semolina:['banana','pear','yogurt'],leben:['banana','oats','cucumber'],fava:['bread','tahini','tomato'],chard:['egg','rice','lentils']});
+['chickpeas','blackbeans','redbeans','fava'].forEach(x=>IRON.add(x));
+RECIPES.push({id:'babysoup',n:'מרק עוף וירקות לתינוק',from:6,ing:['chicken','zucchini','carrot','potato','pumpkin'],extra:'מים. בלי מלח ובלי אבקת מרק',steps:['שמים בסיר כרע עוף או חזה בלי עור, עם הירקות שהתינוק כבר טעם: קישוא, גזר, תפוח אדמה ודלעת. מכסים במים.','מביאים לרתיחה ומבשלים על אש נמוכה כשעה, עד שהכול רך מאוד.','מוציאים את העוף, מסירים עור ועצמות, ומועכים או טוחנים אותו עם הירקות ומעט מהמרק.'],serve:'בגיל 6 חודשים מעוך וסמיך, בכפית. מגיל 9 חודשים חתיכות קטנות ורכות של עוף וירקות.'});
+RECIPES.push(
+{id:'avobanana',n:'מחית אבוקדו ובננה',from:6,ing:['avocado','banana'],steps:['מועכים במזלג רבע אבוקדו בשל וחצי בננה בשלה.','מערבבים עד שמתקבל מרקם אחיד, עם גושים קטנים.'],serve:'בכפית שמגישים לתינוק ביד, או מרוח דק על רצועת טוסט.'},
+{id:'eggavo',n:'ביצה קשה עם אבוקדו',from:6,ing:['egg','avocado'],steps:['מבשלים ביצה כ-10 דקות, עד שהיא קשה לגמרי.','מועכים אותה במזלג יחד עם רבע אבוקדו בשל.','אם יבש מדי, מוסיפים מעט מים.'],serve:'בכפית, או מרוח על רצועת טוסט. מגיל 9 חודשים קוביות קטנות של ביצה ואבוקדו.'},
+{id:'tzatziki',n:'יוגורט עם מלפפון מגורר',from:6,ing:['yogurt','cucumber'],steps:['מגררים חצי מלפפון דק וסוחטים את הנוזלים.','מערבבים לתוך יוגורט רגיל, לא ממותק.'],serve:'בכפית, או כמטבל לרצועת ירק מבושל.'},
+{id:'semopear',n:'דייסת סולת עם אגס',from:6,ing:['semolina','pear'],extra:'מים, חלב אם או תמ״ל',steps:['מבשלים 2 כפות סולת בכוס מים תוך כדי ערבוב, כ-5 דקות, עד שמסמיך.','מגררים או מועכים חצי אגס בשל ומערבבים פנימה.','מצננים עד שהדייסה פושרת. אפשר לדלל במעט חלב אם או תמ״ל.'],serve:'בכפית שמגישים לתינוק ביד.'},
+{id:'bakedapple',n:'תפוח אפוי עם שיבולת שועל',from:6,ing:['apple','oats'],extra:'קורט קינמון',steps:['קולפים תפוח, חותכים לפלחים ואופים ב-180 מעלות כ-25 דקות, עד שהוא רך מאוד.','מועכים במזלג ומערבבים עם 2 כפות שיבולת שועל דקה מבושלת.','אפשר להוסיף קורט קינמון.'],serve:'מעוך בכפית. מגיל 9 חודשים אפשר להשאיר פלחים רכים שלמים.'},
+{id:'tahinitoast',n:'טוסט טחינה ובננה',from:6,ing:['bread','tahini','banana'],steps:['קולים פרוסת לחם קלות.','מורחים שכבה דקה של טחינה גולמית.','מועכים מעל חצי בננה וחותכים לרצועות.'],serve:'רצועות בעובי אצבע. מגיל 9 חודשים קוביות קטנות.'},
+{id:'quinoapump',n:'קינואה עם דלעת',from:6,ing:['quinoa','pumpkin'],extra:'מעט שמן זית',steps:['שוטפים היטב חצי כוס קינואה ומבשלים בכוס מים כ-15 דקות, עד שהיא רכה.','מבשלים קוביות דלעת עד שהן רכות, ומועכים.','מערבבים יחד עם כפית שמן זית, כדי שהקינואה תידבק ולא תתפזר.'],serve:'בכפית, או מעוצב לכדורים קטנים שקל לאחוז.'},
+{id:'spfritter',n:'לביבות בטטה',from:6,ing:['sweetpotato','egg','oats'],extra:'מעט שמן',steps:['מגררים בטטה קטנה ומערבבים עם ביצה ו-3 כפות שיבולת שועל דקה.','יוצרים לביבות שטוחות ומניחים על תבנית משומנת קלות.','אופים ב-180 מעלות כ-20 דקות, הופכים באמצע, עד שהן רכות ומבושלות לגמרי.'],serve:'חותכים לרצועות. מגיל 9 חודשים לחתיכות קטנות.'},
+{id:'turkeyzuc',n:'קציצות הודו וקישוא',from:6,ing:['turkey','zucchini'],steps:['מגררים קישוא וסוחטים את הנוזלים.','מערבבים עם 250 גרם הודו טחון ויוצרים קציצות מוארכות בגודל אצבע.','אופים ב-180 מעלות כ-20 דקות, עד שהן מבושלות לגמרי ועדיין רכות.'],serve:'קציצה מוארכת לאחיזה. מגיל 9 חודשים מפוררים לחתיכות קטנות.'},
+{id:'beefsauce',n:'קציצות בקר ברוטב עגבניות',from:6,ing:['beef','tomato','onion'],steps:['מגררים 3 עגבניות בשלות ומבשלים בסיר עם חצי בצל קצוץ דק כ-10 דקות.','יוצרים קציצות קטנות ומוארכות מ-250 גרם בקר טחון ומניחים ברוטב.','מכסים ומבשלים על אש נמוכה כ-25 דקות, עד שהקציצות רכות מאוד.'],serve:'קציצה רכה ברצועה, או מעוכה עם הרוטב. מגיל 9 חודשים חתיכות קטנות.'},
+{id:'chickrice',n:'אורז עם עוף ואפונה',from:6,ing:['rice','chicken','peas'],steps:['מבשלים חצי כוס אורז בכוס וחצי מים עם ירך עוף בלי עור ועצמות, כ-20 דקות.','בחמש הדקות האחרונות מוסיפים חופן אפונה.','מפוררים את העוף לסיבים דקים ומועכים קלות את האפונה.'],serve:'מעוך קלות בכפית, או מעוצב לכדורים קטנים. מגיל 9 חודשים כמו שהוא, עם אפונה מעוכה קלות.'},
+{id:'lentilpatty',n:'קציצות עדשים וגזר',from:6,ing:['lentils','carrot','oats'],steps:['מבשלים חצי כוס עדשים כתומות במים כ-15 דקות ומסננים.','מערבבים עם גזר מגורר דק ו-4 כפות שיבולת שועל דקה, ומניחים לכמה דקות עד שמסמיך.','יוצרים קציצות שטוחות ואופים ב-180 מעלות כ-20 דקות.'],serve:'קציצה שלמה לאחיזה, או מפוררת.'},
+{id:'homehummus',n:'חומוס ביתי בלי מלח',from:6,ing:['chickpeas','tahini','lemon'],steps:['מבשלים גרגרי חומוס עד שהם רכים מאוד ונמעכים בין האצבעות.','טוחנים עם כף טחינה גולמית, מעט מיץ לימון ומי בישול, עד שמתקבל ממרח חלק.'],serve:'מרוח דק על רצועת טוסט, או בכפית.'},
+{id:'fishpatty',n:'קציצות דג ותפוח אדמה',from:6,ing:['whitefish','potato','egg'],steps:['מבשלים תפוח אדמה עד שהוא רך, ומאדים פילה דג לבן כ-10 דקות.','מפוררים את הדג ובודקים באצבעות שאין עצמות. מועכים עם תפוח האדמה ומערבבים ביצה.','יוצרים קציצות שטוחות ואופים ב-180 מעלות כ-15 דקות, עד שהן מבושלות לגמרי.'],serve:'קציצה שלמה לאחיזה. מגיל 9 חודשים מפוררים לחתיכות קטנות.'},
+{id:'ricottapasta',n:'פסטה עם ריקוטה ותרד',from:6,ing:['pasta','ricotta','spinach'],steps:['מבשלים פסטה עד שהיא רכה מאוד.','מאדים חופן עלי תרד כ-3 דקות וקוצצים דק מאוד.','מערבבים את הפסטה עם 2 כפות ריקוטה והתרד.'],serve:'צורות גדולות כמו פוזילי לאחיזה ביד. מגיל 9 חודשים צורות קטנות.'},
+{id:'vegbake',n:'פשטידת ירקות',from:9,ing:['egg','zucchini','carrot','cottage'],steps:['מגררים קישוא וגזר וסוחטים את הנוזלים.','מערבבים עם 2 ביצים ו-3 כפות קוטג׳.','יוצקים לתבנית קטנה משומנת ואופים ב-180 מעלות כ-30 דקות, עד שהפשטידה יציבה ומבושלת לגמרי.'],serve:'קוביות קטנות או רצועות.'},
+{id:'tofubroc',n:'טופו וברוקולי עם אורז',from:9,ing:['tofu','broccoli','rice'],extra:'מעט שמן זית',steps:['מבשלים אורז עד שהוא רך.','מאדים פרחי ברוקולי קטנים עד שהם רכים.','חותכים טופו לקוביות קטנות, מחממים במחבת עם מעט שמן זית ומערבבים הכול.'],serve:'חתיכות קטנות ורכות, לאכילה בידיים או בכפית.'}
+);
+{const CO={veg:0,fruit:1,grain:2,protein:3,dairy:4,allergen:5};F.sort((a,b)=>CO[a.cat]-CO[b.cat])}
+const COURSE=[
+{t:'לפני שמתחילים',age:'סביב גיל 6 חודשים',intro:'מזון מוצק מתחילים בסביבות גיל 6 חודשים, כשהתינוק מראה שהוא מוכן. עד אז חלב אם או תמ״ל מספיקים.',todo:['התינוק שולט בראש ויושב עם תמיכה','מתעניין באוכל ומושיט אליו יד','מכניס ידיים וחפצים לפה','יש כיסא אוכל שבו הוא יושב זקוף','למדנו את ההבדל בין השתנקות לחנק (למטה בעמוד)','במשפחה עם אלרגיות: התייעצנו עם רופא ודיאטנית לפני גיל 6 חודשים']},
+{t:'מתחילים: השבועות הראשונים',age:'גיל 6 חודשים',intro:'מומלץ להתחיל בירקות, ורק אחרי השבוע הראשון לעבור לפירות, כדי שהתינוק יתרגל קודם לטעמים פחות מתוקים. מתחילים בארוחה אחת ביום, בשעה שהתינוק ערני ורגוע ולא רעב מאוד. מספיקות כמה כפיות. בשבועות הראשונים נותנים רק אוכל מעוך, בלי רצועות. בהדרגה מגדילים ל-2–3 ארוחות ביום עד גיל 8 חודשים. החלב נשאר המזון העיקרי.',todo:['מתחילים בארוחה אחת ביום ומגדילים בהדרגה ל-2–3, כשהתינוק יושב זקוף ומבוגר לידו','התחלנו בירקות: ירק חדש אחד בכל יום, מעוך','אחרי הירקות עברנו לפירות: פרי חדש אחד בכל יום','עברנו ממחית חלקה למרקם גס יותר תוך כמה ימים','הכנסנו מאכל עשיר בברזל: בקר, כבש, עוף (בעיקר הירך), עדשים או טחינה','הצענו מים בכוס קטנה עם הארוחה','התחלנו להכניס אלרגנים: אחד בכל פעם, 3 ימים ברצף (בלשונית אלרגנים)','בלי מלח, בלי סוכר ובלי דבש'],ft:'השבוע הראשון: ירק חדש בכל יום, ואז מרק',foods:['zucchini','sweetpotato','pumpkin','carrot','broccoli','potato','chickensoup'],days:true,note:'בימים 1–6 מגישים ירק אחד חדש בכל יום, וממשיכים לתת גם את הירקות מהימים הקודמים. ביום השביעי מבשלים מרק עוף מהירקות שהתינוק כבר טעם, ומגישים את העוף והירקות מעוכים. המתכון נמצא בלשונית ארוחות. גם אם התינוק אכל מעט מאוד או רק שיחק באוכל, זו התחלה טובה.',ft2:'השבוע השני: הודו, פירות ואלרגן ראשון',foods2:['turkey','apple','pear','banana','al','al','al'],off2:7,note2:'ביום 8 מוסיפים הודו לצד הירקות. בימים 9–11 עוברים לפירות, פרי חדש בכל יום: תפוח אפוי, אגס ובננה. בימים 12–14 מכניסים את האלרגן הראשון, לבחירתכם. בוחרים אותו בלשונית אלרגנים ונותנים 3 ימים ברצף, בלי מאכלים חדשים אחרים. אחר כך ממשיכים לאלרגן הבא.',weeks:[{t:'השבוע השלישי: עוד שני אלרגנים',off:14,foods:['al','al','al','al','al','al','lentils'],note:'בימים 15–17 ובימים 18–20 מכניסים עוד שני אלרגנים לבחירתכם, כל אחד 3 ימים ברצף ובלי מאכלים חדשים אחרים. ביום 21 מוסיפים עדשים, מקור טוב לברזל.'},{t:'השבוע הרביעי: ממשיכים באלרגנים',off:21,foods:['al','al','al','al','al','al','avocado'],note:'בימים 22–27 מכניסים עוד שני אלרגנים לבחירתכם, באותה שיטה. ביום 28 מוסיפים אבוקדו. את שאר האלרגנים ממשיכים להכניס בלשונית אלרגנים, ואת מה שכבר הוכנס ממשיכים לתת כמה פעמים בשבוע.'}]},
+{t:'מגוונים ומוסיפים ארוחות',age:'7–8 חודשים',intro:'מגדילים בהדרגה ל-2–3 ארוחות ביום ומגוונים. זה הזמן לגושים ולמרקמים חדשים.',todo:['2–3 ארוחות ביום','אוכל מעוך עם גושים, ולא רק מחית חלקה','הוספנו רצועות רכות בגודל אצבע, והתינוק אוכל גם בידיים ולא רק מכפית','בכל יום מאכל עשיר בברזל','ממשיכים לתת את האלרגנים שכבר הוכנסו, כמה פעמים בשבוע','טעמנו לפחות 20 מאכלים שונים'],ft:'מאכלים שכדאי להוסיף עכשיו',foods:['salmon','beef','strawberry','oats','peach','cauliflower']},
+{t:'חתיכות ואכילה עצמאית',age:'9–11 חודשים',intro:'התינוק מתחיל לאסוף אוכל באגודל ואצבע. עוברים לחתיכות קטנות ורכות, ומצטרפים לארוחות המשפחה.',todo:['3–4 ארוחות ביום','חתיכות קטנות ורכות בגודל ביס','אוכלים יחד עם המשפחה, מאותו אוכל בלי מלח','התינוק מנסה לאכול לבד, גם עם כפית','שותה מים מכוס','לא דוחים גושים וחתיכות: זה חשוב במיוחד בגיל הזה'],ft:'מאכלים שכדאי להוסיף עכשיו',foods:['ptitim','cottage','beans','pita','tomato','turkey']},
+{t:'אוכל משפחתי',age:'מגיל שנה',intro:'אוכלים כמו המשפחה, ארוחות וארוחות ביניים לפי הרעב של הפעוט. מותר דבש, ומותר חלב פרה כמשקה.',todo:['אוכל משפחתי, חתוך בהתאם','חלב פרה בכוס במקום תמ״ל (את ההנקה אפשר להמשיך)','ממשיכים להיזהר ממאכלים מסוכנים לחנק עד גיל 5','ממשיכים להציע מאכל גם אם נדחה: לפעמים צריך הרבה ניסיונות'],ft:'מאכלים שנפתחים עכשיו',foods:['cowmilk','schnitzel','falafel','feta','olives']}];
+const ckey=(i,x)=>{let h=0;for(const ch of x)h=(h*31+ch.charCodeAt(0))|0;return i+'#'+(h>>>0).toString(36)};
+if(S.course&&!S.courseV2){const nc={};Object.keys(S.course).forEach(k=>{const m=/^(\d+):(\d+)$/.exec(k);if(!m||!S.course[k])return;const i=+m[1];let j=+m[2];if(i===1&&j>=2)j++;const x=COURSE[i]&&COURSE[i].todo[j];if(x)nc[ckey(i,x)]=true});S.course=nc;S.courseV2=true;save()}
+let openStage=null;
+function curStage(m){return m==null||gm(m)<6?0:m<7?1:m<9?2:m<12?3:4}
+const COMBO={
+1:{t:'רעיונות לשילובים (אחרי השבוע הראשון, הכול מעוך)',l:[[['sweetpotato','lentils'],'בטטה ועדשים כתומות, מבושלים ומעוכים יחד'],[['pumpkin','rice'],'דלעת מעוכה עם אורז מבושל רך'],[['potato','broccoli'],'פירה עם ברוקולי מאודה ומעוך'],[['avocado','banana'],'אבוקדו ובננה מעוכים יחד'],[['pear','oats'],'דייסת שיבולת שועל עם אגס מבושל ומעוך'],[['zucchini','chicken'],'עוף מבושל טחון עם קישוא מעוך'],[['carrot','peas'],'גזר ואפונה מבושלים ומעוכים']]},
+2:{t:'רעיונות לשילובים',l:[[['yogurt','blueberry'],'יוגורט עם אוכמניות מעוכות'],[['egg','avocado'],'ביצה קשה מעוכה עם אבוקדו'],[['lentils','rice'],'עדשים ואורז מבושלים רך, בלי מלח'],[['sweetpotato','tahini'],'בטטה עם טחינה גולמית מדוללת'],[['hummus','bread'],'ממרח חומוס דק על רצועת טוסט'],[['oats','peanutbutter','banana'],'דייסה עם חמאת בוטנים מדוללת ובננה'],[['tofu','broccoli'],'טופו רך וברוקולי מאודה']]},
+3:{t:'רעיונות לשילובים',l:[[['pasta','tomato','cheese'],'פסטה ברוטב עגבניות עם גבינה מגוררת'],[['ptitim','chicken','carrot'],'פתיתים עם עוף וגזר מבושלים'],[['salmon','potato','zucchini'],'סלמון אפוי עם תפוח אדמה וקישוא'],[['couscous','lentils','pumpkin'],'קוסקוס עם עדשים ודלעת'],[['egg','zucchini'],'חביתה עם קישוא מגורר, מבושלת היטב'],[['cottage','pear'],'קוטג׳ עם אגס רך חתוך קטן'],[['beef','rice','peas'],'בשר טחון ברוטב עם אורז ואפונה']]},
+4:{t:'רעיונות לשילובים',l:[[['bread','egg','cucumber'],'לחם, ביצה ומלפפון חתוך, כמו ארוחת בוקר של כולם'],[['pasta','broccoli','cheese'],'פסטה עם ברוקולי וגבינה'],[['chicken','rice','carrot'],'עוף, אורז וגזר מהסיר המשפחתי'],[['yogurt','oats','strawberry'],'יוגורט עם שיבולת שועל ותותים חתוכים'],[['beef','couscous','zucchini'],'קציצות רכות עם קוסקוס וקישוא'],[['hummus','bread','tomato'],'חומוס, לחם ועגבנייה חתוכה']]}};
+function comboHtml(i){const c=COMBO[i];if(!c)return '';return `<b class='sub'>${c.t}</b><div class='list'>${c.l.map(([ids,d])=>`<div class='row combo'><span class='rec-art'>${ids.map(id=>dot(fOf(id))).join('')}</span><span class='t'><b>${ids.map(id=>fOf(id).n).join(' + ')}</b><span>${d}</span></span></div>`).join('')}</div>`}
+function vCourse(){const m=ageMonths(),cur=curStage(m);if(openStage==null)openStage=cur;const C=S.course||{};
+ return `<section class='card course'><h3 style='font-size:1.25rem'>הדרכה</h3><p style='margin:0;color:var(--muted)'>צעד אחר צעד, מהביס הראשון ועד אוכל משפחתי. מסמנים מה שכבר עשיתם.</p>${COURSE.map((c,i)=>{const done=c.todo.filter(x=>C[ckey(i,x)]).length,open=openStage===i;return `<div class='stg${i===cur?' now':''}'><button type='button' class='stg-h' data-stage='${i}' aria-expanded='${open}'><span class='num'>${i+1}</span><span class='t'><b>${c.t}</b><span>${c.age}${i===cur?' · השלב שלכם':''}</span></span><span class='cnt'>${done}/${c.todo.length}</span></button>${open?`<div class='stg-b'><p>${c.intro}</p>${c.todo.map(x=>{const k=ckey(i,x);return `<button type='button' class='chk${C[k]?' on':''}' data-chk='${k}' aria-pressed='${!!C[k]}'><i></i><span>${x}</span></button>`}).join('')}${c.foods?`<b class='sub'>${c.ft}</b><div class='frow'>${c.foods.map((id,k)=>{const f=fOf(id);return `<button type='button' data-food='${id}'>${dot(f)}<span>${c.days?`יום ${k+1}: `:''}${f.n}</span></button>`}).join('')}</div>`:''}${c.note?`<p class='note'>${c.note}</p>`:''}${comboHtml(i)}${c.foods2?`<b class='sub'>${c.ft2}</b><div class='frow'>${c.foods2.map((id,k)=>gday(id,k+1+c.off2)).join('')}</div><p class='note'>${c.note2}</p>`:''}${(c.weeks||[]).map(w=>`<b class='sub'>${w.t}</b><div class='frow'>${w.foods.map((id,k)=>gday(id,k+1+w.off)).join('')}</div><p class='note'>${w.note}</p>`).join('')}</div>`:''}</div>`}).join('')}</section>
+ <section class='card'><h3 style='font-size:1.15rem;margin-bottom:8px'>השתנקות או חנק?</h3><div class='two'><div class='box tip'><b>השתנקות</b><br>רועשת: שיעול, קולות, פנים אדומות. התינוק מוציא את האוכל בעצמו. נשארים רגועים ולא מכניסים אצבע לפה.</div><div class='box no'><b>חנק</b><br>שקט: התינוק לא מצליח לבכות, להשתעל או לנשום, והצבע שלו משתנה. פועלים מיד ומתקשרים למד״א, 101.</div></div><p class='note' style='margin:10px 0 0'>כדאי לעבור קורס עזרה ראשונה לתינוקות לפני שמתחילים.</p></section>`}
+function vPrice(){if(window.TR&&TR.gated)return TR.priceCard(F.length,RECIPES.length);return `<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>70 ₪ · תשלום חד-פעמי</span></div><ul class='clean'><li><b>בחינם:</b> כל ${F.length} המאכלים, איך להגיש בכל גיל, ההדרכה ורישום של עד 5 מאכלים.</li><li><b>בגרסה המלאה:</b> יומן הטעימות, תוכנית האלרגנים, המסלול השבועי והמתכונים.</li><li>בלי מנוי ובלי חיובים חוזרים.</li></ul><button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button><button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button><p class='note' style='margin:0'>הדגמה בלבד. באב-טיפוס הזה הכול פתוח, ואין חיוב.</p></section>`}
+function remind(){const today=dnum(iso(new Date())),out=[];
+ ALLERGENS.forEach(a=>{if(hadReaction(a.id)||alCount(a.id)>=3)return;const d=alDays(a.id);if(!d.length)return;const last=dnum(d[d.length-1]),st=alStreak(a.id);if(!st)return;
+  const ids=F.filter(f=>(f.al||[]).includes(a.id)).map(f=>f.id),lf=[...S.logs].filter(l=>ids.includes(l.f)).sort((x,y)=>y.d.localeCompare(x.d))[0],food=fOf(lf.f);
+  out.push({a,st,food,last,done:last===today})});
+ if(!out.length)return '';out.sort((x,y)=>y.last-x.last);out.length=1;
+ return out.map(r=>r.done?`<div class='remind ok'><span class='bell' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-10'/></svg></span><span class='t'><b>${r.a.n}: יום ${r.st} מתוך 3 נרשם היום</b><span>${r.st<3?'מחר ממשיכים עם '+r.food.n+'.':''}</span></span></div>`:`<div class='remind'><span class='bell' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/><path d='M10 21a2 2 0 0 0 4 0'/></svg></span><span class='t'><b>היום ממשיכים עם ${r.a.n}</b><span>יום ${r.st+1} מתוך 3 · ${r.food.n}</span></span><button class='btn' type='button' data-food='${r.food.id}'>רישום</button></div>`).join('')}
+const PROC=new Set(['hotdog','falafel','ricecake','bread','pasta','pita','challah','schnitzel','ptitim','couscous','bamba','tofu','pastrami','bisli','matzah','burekas','tortilla','noodles','spelt','milky','halva']);
+const DISC='המידע באפליקציה הוא מידע כללי, ואינו מחליף ייעוץ רפואי או תזונתי. ההחלטות לגבי האכלת התינוק, והאחריות עליהן, הן של ההורים בלבד. יוצרת האפליקציה אינה אחראית לכל נזק שייגרם בעקבות שימוש במידע. בכל שאלה, ובמיוחד בתגובה אלרגית או בבעיה רפואית, פנו לרופא או לדיאטנית.';
+const disc=()=>`<p class='disc'>${DISC}</p>`;
+function openDisclaimer(){layer.innerHTML=`<div class='scrim'></div><div class='sheet' role='dialog' aria-modal='true' aria-labelledby='dc-t'><div class='in'><div class='grab'></div><h2 id='dc-t'>לפני שמתחילים</h2><p style='margin:0'>${DISC}</p><p class='note' style='margin:0'>המידע מבוסס על הנחיות משרד הבריאות להזנת תינוקות (2021) ועל נוהג מקובל.</p><button class='btn' type='button' data-act='ack'>הבנתי ואני מסכים/ה</button></div></div>`}
+const MK={h:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5C5.5 16 2.5 12.5 2.5 9A4.5 4.5 0 0 1 7 4.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8A4.5 4.5 0 0 1 21.5 9c0 3.5-3 7-9.5 11.5z"/></svg>`,b:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>`};
+MK.fav=`<span class="mk" role="img" aria-label="אהוב עלינו">${MK.h}</span>`;MK.want=`<span class="mk w" role="img" aria-label="רוצים לנסות">${MK.b}</span>`;
+let newKid=false;const KF=["baby","logs","course","courseV2","fav","want"];
+function addCustom(c){if(!c||!CAT[c.cat]||F.some(f=>f.id===c.id))return;const g="מאכל שהוספתם בעצמכם.";F.push({id:c.id,n:c.n,cat:c.cat,from:6,choke:0,s:[g,g,g],custom:true});A[c.id]=["bowl",{veg:"#8FAE5A",fruit:"#F2A36B",grain:"#E3CFA4",protein:"#C98A4A",dairy:"#FFFFFF"}[c.cat]||"#E3CFA4"];FM[c.id]="www";const CO={veg:0,fruit:1,grain:2,protein:3,dairy:4,allergen:5};F.sort((a,b)=>CO[a.cat]-CO[b.cat])}
+(S.custom||[]).forEach(addCustom);S.logs=(S.logs||[]).filter(l=>fOf(l.f));
+function openCustom(){pick=null;layer.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cf-t"><div class="in"><div class="grab"></div><div class="sheet-head"><h2 id="cf-t">מאכל משלי</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></div><form class="form" id="cf"><label for="cf-n">שם המאכל<input id="cf-n" required maxlength="30" value="${esc(query.trim())}" placeholder="למשל: קובה"></label><label for="cf-c">קטגוריה<select id="cf-c">${Object.entries(CAT).filter(([k])=>k!=="allergen").map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("")}</select></label><p class="note" style="margin:0">למאכל שתוסיפו אין באפליקציה הנחיות הגשה, חנק או אלרגנים. הוא משמש לרישום ביומן בלבד.</p><button class="btn" type="submit">הוספה</button></form></div></div>`;
+ $("#cf").addEventListener("submit",e=>{e.preventDefault();const n=$("#cf-n").value.trim();if(!n)return;if(F.some(f=>f.n===n)){toast("המאכל כבר ברשימה");return}const c={id:"c_"+Date.now().toString(36),n,cat:$("#cf-c").value};S.custom=S.custom||[];S.custom.push(c);addCustom(c);save();query="";closeSheet();render();openFood(c.id)})}
+function alKeep(){const today=dnum(iso(new Date())),rows=ALLERGENS.filter(a=>alCount(a.id)>=3&&!hadReaction(a.id)).map(a=>{const d=alDays(a.id);return {a,ago:today-dnum(d[d.length-1])}});if(!rows.length)return "";rows.sort((x,y)=>y.ago-x.ago);
+ return `<section class="card"><h3 style="font-size:1.15rem;margin-bottom:6px">שומרים בתפריט</h3><p class="note" style="margin:0 0 6px">אלרגן שכבר הוכנס ממשיכים לתת באופן קבוע, כמה פעמים בשבוע.</p><div class="list">${rows.map(({a,ago})=>{const f=fOf(ALPREF[a.id]);return `<button class="row" type="button" data-food="${f.id}">${dot(f)}<span class="t"><b>${a.n}</b><span>${ago<=0?"ניתן היום":ago===1?"ניתן אתמול":"ניתן לפני "+ago+" ימים"}</span></span>${ago>7?`<span class="status s1">כדאי לתת השבוע</span>`:`<span class="status s2">בתפריט</span>`}</button>`}).join("")}</div></section>`}
+function reportText(){const m=ageMonths(),L=[...S.logs].sort((a,b)=>a.d.localeCompare(b.d)),out=[];
+ out.push("יומן טעימות – "+(S.baby.name||"התינוק שלי")+(m!=null?" ("+ageText(m)+")":""));out.push("הופק ב-"+fmt(iso(new Date()))+" באפליקציה טעימה ראשונה");out.push("");
+ out.push("מאכלים שונים שטעמנו: "+triedSet().size);out.push("");out.push("אלרגנים:");
+ ALLERGENS.forEach(a=>{const d=alDays(a.id);out.push("• "+a.n+": "+(hadReaction(a.id)?"נרשמה תגובה":d.length>=3?"הוכנס ("+d.length+" ימי חשיפה)":d.length?"בתהליך ("+d.length+" מתוך 3)":"עוד לא"))});
+ const rxl=L.filter(l=>l.x);out.push("");out.push("תגובות שנרשמו: "+(rxl.length?"":"אין"));rxl.forEach(l=>out.push("• "+fmt(l.d)+" – "+fOf(l.f).n));
+ out.push("");out.push("כל הטעימות לפי תאריך:");let cur="";L.forEach(l=>{if(l.d!==cur){cur=l.d;out.push(fmt(l.d)+":")}out.push("  • "+fOf(l.f).n+(REACT[l.r]?" – "+REACT[l.r]:"")+(l.x?" – תגובה":""))});
+ return out.join("\n")}
+function openReport(){pick=null;layer.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rp-t"><div class="in"><div class="grab"></div><div class="sheet-head"><h2 id="rp-t">סיכום היומן</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></div><p class="note" style="margin:0">אפשר להעתיק ולשלוח לרופא הילדים, לטיפת חלב או לדיאטנית.</p><textarea id="rep" readonly rows="14" aria-label="סיכום היומן">${esc(reportText())}</textarea><button class="btn" type="button" data-act="copy">העתקת הסיכום</button></div></div>`;layer.querySelector(".x").focus()}
+function switchKid(i){const o=S.others||[],nx=o[i],cur={};if(!nx)return;KF.forEach(k=>{cur[k]=S[k]});o[i]=cur;KF.forEach(k=>{if(nx[k]===undefined)delete S[k];else S[k]=nx[k]});S.baby=S.baby||{name:"",birth:""};S.logs=(S.logs||[]).filter(l=>fOf(l.f));S.others=o;calDay=null;calOff=0;openStage=null;save()}
+function kidsUI(){const o=S.others||[];return `<div class="pairs"><b>ילדים נוספים</b>${o.length?`<div class="list">${o.map((k,i)=>`<button class="row" type="button" data-kid="${i}"><span class="t"><b>${esc((k.baby&&k.baby.name)||"ללא שם")}</b><span>מעבר ליומן</span></span></button>`).join("")}</div>`:""}<button class="btn ghost" type="button" data-act="kid-add">הוספת ילד/ה</button></div>`}
+let multi=false;const sel=new Set();
+function bar(){let b=$("#mbar");if(!(multi&&tab==="foods")){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="mbar";b.className="mbar";document.body.appendChild(b)}b.innerHTML=`<span>${sel.size?(sel.size===1?"נבחר מאכל אחד":"נבחרו "+sel.size+" מאכלים"):"בחרו מאכלים מהרשימה"}</span><button class="btn" type="button" data-act="multi-go"${sel.size?"":" disabled"}>המשך</button>`}
+function cheer(b4,msg){const n=triedSet().size,m=[10,25,50,75,100].find(x=>b4<x&&n>=x);toast(m?"כל הכבוד! "+m+" מאכלים שונים":msg)}
+function vChallenge(){const t=triedSet(),n=t.size,ms=[10,25,50,75,100],nx=ms.find(x=>x>n);
+ return `<section class="card chal"><div class="sec-title"><h3>100 המאכלים הראשונים</h3><span class="tag done">${nx?"היעד הבא: "+nx:"הושלם"}</span></div><div class="chal-n"><b>${n}</b><span>מתוך 100 מאכלים שונים</span></div><div class="bar big" role="img" aria-label="${n} מתוך 100"><i style="width:${Math.min(100,n)}%"></i>${ms.slice(0,4).map(x=>`<u style="inset-inline-start:${x}%"></u>`).join("")}</div><div class="chal-c">${Object.entries(CAT).map(([k,v])=>`<span><b>${F.filter(f=>f.cat===k&&t.has(f.id)).length}</b>${v.n}</span>`).join("")}</div>${n<100?`<button class="link" type="button" data-go="foods" data-filter="todo" style="align-self:flex-start">מה עוד לא טעמנו</button>`:""}</section>`}
+function openMulti(){const td=iso(new Date()),ids=[...sel];pick=null;
+ layer.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ml-t"><div class="in"><div class="grab"></div><div class="sheet-head"><h2 id="ml-t">${ids.length===1?"רישום מאכל אחד":"רישום "+ids.length+" מאכלים"}</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></div><label class="when" for="mld">מתי טעמנו?<input type="date" id="mld" value="${td}" max="${td}"></label><div class="mlist">${ids.map(id=>{const f=fOf(id);return `<div class="mrow" data-id="${id}">${dot(f)}<b>${esc(f.n)}</b><div class="mini" role="group" aria-label="איך היה">${Object.entries(REACT).map(([k,v])=>`<button type="button" data-mr="${k}" aria-pressed="false">${v}</button>`).join("")}</div></div>`}).join("")}</div>${ids.some(id=>(fOf(id).al||[]).length)?`<div class="box al"><b>יש ברשימה אלרגן.</b> אם הופיעה תגובה, רשמו אותה בכרטיס של המאכל עצמו.</div>`:""}<p class="note" style="margin:0">לא חייבים לסמן איך היה.</p><button class="btn" type="button" data-act="multi-save">שמירה</button>${ids.length>1?`<div class="pairs"><b>לשמור כארוחה קבועה?</b><label class="when" for="mln">שם הארוחה<input id="mln" maxlength="30" placeholder="למשל: ארוחת בוקר"></label><button class="btn ghost" type="button" data-act="meal-save">שמירה בלשונית ארוחות</button><p class="note" style="margin:0">בפעם הבאה רושמים את כל הארוחה בלחיצה אחת.</p></div>`:""}</div></div>`;layer.querySelector(".x").focus()}
+let pick=null,react=null,rx=false;
+function openFood(id){
+  const f=F.find(x=>x.id===id),m=ageMonths(),st=stageIdx(m),logs=logsOf(id).sort((a,b)=>b.d.localeCompare(a.d));
+  react=null;rx=false;pick=id;const td=iso(new Date()),ld=tab==="home"&&calDay&&calDay<=td?calDay:td;
+  const tooYoung=m!=null&&gm(m)<f.from;
+  const alNames=(f.al||[]).map(a=>ALLERGENS.find(x=>x.id===a).n);
+  layer.innerHTML=`<div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="in">
+    <div class="grab"></div>
+    <div class="art">${art(f)}</div><div class="sheet-head"><div><h2 id="sh-t">${esc(f.n)}</h2><div class="tags">${f.custom?`<span class="tag age">מאכל שהוספתם</span>`:f.from===6?`<span class="tag done">מגיל 6 חודשים</span>`:`<span class="tag age">מגיל ${f.from===12?"שנה":f.from+" חודשים"}</span>`}${alNames.length?`<span class="tag al">אלרגן: ${alNames.join(", ")}</span>`:""}</div></div><button class="x" type="button" data-close aria-label="סגירה">×</button></div>
+    ${f.custom?`<div class="box tip">מאכל שהוספתם בעצמכם. אין באפליקציה הנחיות הגשה, חנק או אלרגנים עבורו, ולכן בדקו אותו לפני שמגישים.</div><button type="button" class="del" data-act="cdel" style="align-self:flex-start">מחיקת המאכל</button>`:ratings(f)}
+    <div class="marks"><button type="button" data-mark="fav" aria-pressed="${(S.fav||[]).includes(id)}">${MK.h}אהוב עלינו</button><button type="button" data-mark="want" aria-pressed="${(S.want||[]).includes(id)}">${MK.b}רוצים לנסות</button></div>
+    ${f.noNote?`<div class="box no"><b>חשוב:</b> ${f.noNote}</div>`:""}
+    <div class="serve"${f.custom?" hidden":""}>${STAGES.map(s=>`<div class="s${s.k===st&&m!=null&&m>=6?" cur":""}"><div class='fig'><svg viewBox='0 0 48 48' aria-hidden='true'>${formArt(f,s.k)}</svg><span>${FORM[FM[f.id][s.k]]}</span></div><div><h4>${s.t}${s.k===st&&m!=null&&m>=6?"<em>הגיל של "+esc(S.baby.name||"התינוק")+"</em>":""}</h4><p>${esc(f.s[s.k])}</p></div></div>`).join("")}</div>
+    ${pairs(f)}${mealsFor(f)}
+    ${f.tip?`<p style="margin:0" class="note">טיפ: ${esc(f.tip)}</p>`:""}
+    ${f.chokeNote?`<div class="box ch"><b>${f.choke===2?"סכנת חנק":"להגיש בזהירות"}:</b> ${esc(f.chokeNote)}</div>`:""}
+    ${alNames.length?`<div class="box al"><b>אלרגן נפוץ.</b> ${f.alNote?esc(f.alNote)+" ":""}מגישים אותו 3 ימים ברצף, בימים שבהם לא מוסיפים מאכלים חדשים אחרים, ושמים לב לתגובה בשעות שאחרי.</div>`:""}
+    <div class="log">
+      ${tooYoung?`<p class="note" style="margin:0">עוד מוקדם למאכל הזה בגיל של ${esc(S.baby.name||"התינוק")}.</p>`:`
+      <b>רישום טעימה</b>
+      <label class="when" for="logd">מתי טעמנו?<input type="date" id="logd" value="${ld}" max="${td}"></label>
+      <div class="reacts" role="group" aria-label="איך היה">${Object.entries(REACT).map(([k,v])=>`<button type="button" data-react="${k}" aria-pressed="false">${v}</button>`).join("")}</div>
+      <p class="note" style="margin:0">לא חייבים לסמן איך היה.</p>
+      ${alNames.length?`<label class="chk"><input type="checkbox" id="rx"> הופיעה תגובה (פריחה, נפיחות, הקאה)</label>`:""}
+      <button class="btn" type="button" data-act="log">שמירה</button>`}
+      ${logs.length?`<div class="history"><b style="font-size:.95rem">${logs.length===1?"טעימה אחת":logs.length+" טעימות"}</b>${logs.map(l=>`<div><span>${fmt(l.d)}</span><b>${REACT[l.r]||""}${l.x?" · תגובה":""}</b><button type="button" class="del" data-del="${S.logs.indexOf(l)}" aria-label="מחיקת הטעימה מ-${fmt(l.d)}">מחיקה</button></div>`).join("")}</div>`:""}
+    </div>
+    ${disc()}
+  </div></div>`;
+  const x=layer.querySelector(".x");x&&x.focus();
+}
+function closeSheet(){const had=!!layer.firstChild;layer.innerHTML="";pick=null;newKid=false;const r=window.__lastFocus;if(had&&r&&r.isConnected&&r.focus)r.focus()}
+document.addEventListener("click",e=>{if(!layer.contains(e.target)){const b=e.target.closest&&e.target.closest("button,a");if(b)window.__lastFocus=b}},true);
+document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const box=document.querySelector("#tr-paywall .sheet")||layer.querySelector(".sheet");if(!box)return;const f=[...box.querySelectorAll("button,a[href],input,select,textarea")].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];if(!box.contains(document.activeElement)){e.preventDefault();first.focus();return}if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+function openProfile(){
+  layer.innerHTML=`<div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pf-t"><div class="in">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2 id="pf-t">${newKid?"הוספת ילד/ה":"פרופיל התינוק"}</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></div>
+    <form class="form" id="pf">
+      <label for="pf-name">שם<input id="pf-name" required value="${S.sample||newKid?"":esc(S.baby.name||"")}" placeholder="למשל: אורי"></label>
+      <label for="pf-birth">תאריך לידה<input id="pf-birth" type="date" required value="${S.sample||newKid?"":esc(S.baby.birth||"")}" max="${iso(new Date())}"></label>
+      <label for="pf-early" style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;font-weight:500"><input id="pf-early" type="checkbox" style="width:auto;margin-top:5px" ${!newKid&&!S.sample&&S.baby.early?"checked":""}> <span>מתחילים מגיל 4 חודשים, בהמלצת רופא/ת הילדים או טיפת חלב</span></label>
+      <button class="btn" type="submit">${S.sample||!S.baby.birth?"להתחיל":"שמירה"}</button>
+      ${!S.sample&&!S.baby.birth&&!newKid?`<p class="note" style="margin:0">מכניסים את שם התינוק ותאריך הלידה, ומתחילים.</p>`:S.sample?`<p class="note" style="margin:0">נתוני הדוגמה יימחקו ותתחילו רשימה ריקה. אחרי שמתחילים אפשר להוסיף גם ילדים נוספים.</p>`:newKid?`<p class="note" style="margin:0">לכל ילד יש יומן, מסלול ורשימות משלו. עוברים ביניהם דרך הפרופיל.</p>`:`${kidsUI()}<button class="btn ghost" type="button" data-act="reset">מחיקת כל הטעימות</button><div id="confirm" hidden class="box no"><b>למחוק את כל הטעימות?</b> אי אפשר לשחזר אותן. <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="background:var(--danger)" type="button" data-act="reset-yes">מחיקה</button><button class="btn ghost" type="button" data-act="reset-no">ביטול</button></div></div>`}
+    </form>
+  </div></div>`;
+  $("#pf").addEventListener("submit",e=>{e.preventDefault();
+    const name=$("#pf-name").value.trim(),birth=$("#pf-birth").value,early=$("#pf-early").checked;
+    if(S.sample)S={sample:false,ack:true,baby:{name,birth,early},logs:[],custom:S.custom};else if(newKid){const cur={};KF.forEach(k=>{cur[k]=S[k]});(S.others=S.others||[]).push(cur);S.baby={name,birth,early};S.logs=[];S.course={};S.courseV2=true;S.fav=[];S.want=[];calDay=null;calOff=0}else S.baby={name,birth,early};newKid=false;
+    save();closeSheet();openStage=null;tab="guide";render();toast("נשמר");});
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab],[data-go],[data-food],[data-filter],[data-close],[data-react],[data-act],[data-day],[data-recipe],[data-stage],[data-chk],[data-cal],[data-del],[data-mark],[data-mr],[data-rf],[data-kid],[data-meal],[data-mealdel]");
+  if(!t)return;if(window.TR&&TR.blocked(t)){TR.paywall();return}
+  if(t.dataset.rf){rf=t.dataset.rf;render();return}
+  if(t.dataset.kid){switchKid(+t.dataset.kid);closeSheet();tab="home";render();window.scrollTo(0,0);toast("היומן של "+(S.baby.name||"הילד/ה"));return}
+  if(t.dataset.mark){if(!pick)return;const k=t.dataset.mark,L=S[k]=S[k]||[],i=L.indexOf(pick);if(i<0)L.push(pick);else L.splice(i,1);save();t.setAttribute("aria-pressed",String(i<0));render();toast(i<0?(k==="fav"?"נוסף לאהובים":"נוסף לרשימת רוצים לנסות"):"הוסר מהרשימה");return}
+  if(t.dataset.mr){const on=t.getAttribute("aria-pressed")==="true";t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));if(!on)t.setAttribute("aria-pressed","true");return}
+  if(t.dataset.cal){calOff=Math.min(0,calOff+(+t.dataset.cal));render();return}
+  if(t.dataset.del){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="למחוק?";t.classList.add("sure");return}const i=+t.dataset.del,id=pick;if(S.logs[i]){S.logs.splice(i,1);save()}render();if(id)openFood(id);toast("הטעימה נמחקה");return}
+  if(t.dataset.tab||t.dataset.go){tab=t.dataset.tab||t.dataset.go;if(t.dataset.filter)filter=t.dataset.filter;closeSheet();render();window.scrollTo(0,0);return}
+  if(t.dataset.food){if(multi&&tab==="foods"&&t.classList.contains("food")){const id=t.dataset.food;if(sel.has(id))sel.delete(id);else sel.add(id);t.classList.toggle("sel",sel.has(id));t.setAttribute("aria-pressed",String(sel.has(id)));bar();return}openFood(t.dataset.food);return}
+  if(t.dataset.filter){filter=t.dataset.filter;render();return}
+  if(t.dataset.day){calDay=t.dataset.day;render();return}
+  if(t.dataset.recipe){openRecipe(t.dataset.recipe);return}
+  if(t.dataset.meal){const m=(S.meals||[]).find(x=>x.id===t.dataset.meal);if(!m)return;const ids=m.ids.filter(id=>fOf(id));if(!ids.length){toast("המאכלים בארוחה הזאת כבר לא קיימים");return}sel.clear();ids.forEach(id=>sel.add(id));openMulti();return}
+  if(t.dataset.mealdel){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="למחוק?";t.classList.add("sure");return}S.meals=(S.meals||[]).filter(x=>x.id!==t.dataset.mealdel);save();render();toast("הארוחה נמחקה");return}
+  if(t.dataset.stage){const i=+t.dataset.stage;openStage=openStage===i?-1:i;render();return}
+  if(t.dataset.chk){S.course=S.course||{};S.course[t.dataset.chk]=!S.course[t.dataset.chk];save();render();return}
+  if(t.hasAttribute("data-close")){closeSheet();return}
+  if(t.dataset.react){react=t.dataset.react;layer.querySelectorAll("[data-react]").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
+  const a=t.dataset.act;
+  if(a==="cadd"){openCustom();return}
+  if(a==="cdel"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="למחוק את המאכל ואת הטעימות שלו?";t.classList.add("sure");return}const id=pick,i=F.findIndex(f=>f.id===id);if(i>=0&&F[i].custom){F.splice(i,1);S.custom=(S.custom||[]).filter(c=>c.id!==id);S.logs=S.logs.filter(l=>l.f!==id);["fav","want"].forEach(k=>{if(S[k])S[k]=S[k].filter(x=>x!==id)});save()}closeSheet();render();toast("המאכל נמחק");return}
+  if(a==="report"){openReport();return}
+  if(a==="copy"){const ta=$("#rep"),no=()=>{ta.focus();ta.select();toast("סמנו והעתיקו את הטקסט")};try{navigator.clipboard.writeText(ta.value).then(()=>toast("הסיכום הועתק"),no)}catch(e){no()}return}
+  if(a==="kid-add"){newKid=true;openProfile();return}
+  if(a==="multi"){multi=!multi;sel.clear();render();return}
+  if(a==="multi-go"){if(sel.size)openMulti();return}
+  if(a==="meal-save"){const ids=[...layer.querySelectorAll(".mrow")].map(r=>r.dataset.id),inp=layer.querySelector("#mln"),n=(inp&&inp.value.trim())||ids.slice(0,3).map(id=>fOf(id).n).join(", ")+(ids.length>3?" ועוד":"");S.meals=S.meals||[];S.meals.push({id:"m"+Date.now(),n,ids});save();toast("הארוחה נשמרה בלשונית ארוחות");return}
+  if(a==="multi-save"){const di=layer.querySelector("#mld"),td=iso(new Date()),d=di&&/^\d{4}-\d\d-\d\d$/.test(di.value)&&di.value<=td?di.value:td,b4=triedSet().size,n=sel.size;
+    layer.querySelectorAll(".mrow").forEach(r=>{const id=r.dataset.id,p=r.querySelector('[aria-pressed="true"]'),o=S.logs.find(l=>l.f===id&&l.d===d);S.logs=S.logs.filter(l=>l!==o);S.logs.push({f:id,d,r:p?p.dataset.mr:(o?o.r:undefined),x:o?!!o.x:false})});
+    if(S.want)S.want=S.want.filter(w=>!sel.has(w));multi=false;sel.clear();save();closeSheet();render();cheer(b4,n===1?"נשמרה טעימה אחת":"נשמרו "+n+" טעימות");return}
+  if(a==="ack"){S.ack=true;save();closeSheet();if(!S.baby.birth)openProfile();return}
+  if(a==="buy"){if(window.TR&&TR.native){TR.buy();return}toast("הדגמה: התשלום יופעל בגרסת האפסטור");return}
+  if(a==="restore"){if(window.TR&&TR.native){TR.restore();return}toast("הדגמה: שחזור הרכישה יופעל בגרסת האפסטור");return}
+  if(a==="start"){openProfile();return}
+  if(a==="log"){
+        const x=!!(layer.querySelector("#rx")&&layer.querySelector("#rx").checked);
+    const di=layer.querySelector("#logd"),td=iso(new Date()),d=di&&/^\d{4}-\d\d-\d\d$/.test(di.value)&&di.value<=td?di.value:td;
+    const b4=triedSet().size;S.logs=S.logs.filter(l=>!(l.f===pick&&l.d===d));S.logs.push({f:pick,d,r:react,x});if(S.want)S.want=S.want.filter(w=>w!==pick);save();
+    closeSheet();render();if(x)toast("נשמר. אם יש תגובה – פנו לרופא");else cheer(b4,"נשמר");return}
+  if(a==="reset"){$("#confirm").hidden=false;return}
+  if(a==="reset-no"){$("#confirm").hidden=true;return}
+  if(a==="reset-yes"){S.logs=[];save();closeSheet();render();toast("הטעימות נמחקו");return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&layer.innerHTML&&S.ack)closeSheet()});
+$("#profileBtn").addEventListener("click",openProfile);
+window.__tr={render:()=>render(),toast:m=>toast(m),closeSheet:()=>closeSheet(),recipes:()=>RECIPES.map(r=>r.id),newFoods:a=>{if(S.sample)return 0;const t=triedSet(),ids=a==="log"?[pick]:[...sel];return {tried:t.size,add:ids.filter(i=>i&&!t.has(i)).length}}};
+render();if(!S.ack)openDisclaimer();
+})();
+</script>
+
+</body></html>

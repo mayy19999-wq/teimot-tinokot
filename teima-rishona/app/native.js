@@ -1,0 +1,243 @@
+/* טעימה ראשונה – iPhone layer.
+   1. Restores saved data from the phone's permanent storage, then starts the app.
+   2. Saves every change there too (iOS may clear web storage, not this).
+   3. One-time purchase of the full version through Apple, with restore. */
+(function () {
+  'use strict';
+  var C = window.Capacitor;
+  var NATIVE = !!(C && C.isNativePlatform && C.isNativePlatform());
+  // web version (Android, added to the home screen): same free limits, no Apple purchase
+  var WEB = !NATIVE && !!window.TR_WEB;
+  var GATED = NATIVE || WEB;
+  var SUPPORT = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html';
+  var PRODUCT = 'Teima_rishona_full';
+  var FULL_KEY = 'tr-full';
+  var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet'];
+  var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save'];
+  var FREE_FOODS = 5; // free version: logging up to 5 different foods
+  var LOG_ACTS = ['log', 'multi-save'];
+  var TERMS = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html';
+  var PRIVACY = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/privacy.html';
+
+  function plugin(name) {
+    if (!NATIVE) return null;
+    try { return C.registerPlugin ? C.registerPlugin(name) : (C.Plugins && C.Plugins[name]) || null; } catch (e) { return null; }
+  }
+  var Prefs = plugin('Preferences');
+  var IAP = plugin('NativePurchases');
+  var REVIEW = plugin('InAppReview');
+
+  // Ask for an App Store rating with Apple's own prompt (iOS decides whether to show it,
+  // at most 3 times a year). We ask once after 10 logged tastings and once after 50.
+  var REVIEW_KEY = 'tr-review-asked';
+  var REVIEW_AT = [10, 50];
+  function maybeAskReview(json) {
+    if (!REVIEW) return;
+    var d; try { d = JSON.parse(json); } catch (e) { return; }
+    if (!d || d.sample || !d.logs) return;
+    var n = d.logs.length, asked = 0;
+    try { asked = +localStorage.getItem(REVIEW_KEY) || 0; } catch (e) {}
+    var due = 0;
+    REVIEW_AT.forEach(function (t) { if (n >= t && asked < t) due = t; });
+    if (!due) return;
+    try { localStorage.setItem(REVIEW_KEY, String(due)); } catch (e) {}
+    if (Prefs) Prefs.set({ key: REVIEW_KEY, value: String(due) }).catch(function () {});
+    setTimeout(function () { try { REVIEW.requestReview().catch(function () {}); } catch (e) {} }, 1500);
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    var src = document.getElementById('tr-main');
+    var s = document.createElement('script');
+    s.textContent = src ? src.textContent : '';
+    document.body.appendChild(s);
+    if (NATIVE) {
+      checkPurchase();
+      loadPrice();
+      try { var SB = plugin('StatusBar'); SB && SB.setStyle && SB.setStyle({ style: 'DEFAULT' }); } catch (e) {}
+    }
+  }
+  function app() { return window.__tr || {}; }
+  function rerender() { try { app().render && app().render(); } catch (e) {} }
+  function toast(m) { try { app().toast ? app().toast(m) : 0; } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var TR = window.TR = {
+    native: NATIVE,
+    web: WEB,
+    gated: GATED,
+    full: false,
+    price: '69.90 ₪',
+    busy: false,
+    persist: function (key, value) {
+      if (Prefs) Prefs.set({ key: key, value: value }).catch(function () {});
+      maybeAskReview(value);
+    },
+    blocked: function (t) {
+      if (!GATED || TR.full || !t || !t.dataset) return false;
+      var d = t.dataset;
+      TR.why = '';
+      if (d.act && LOG_ACTS.indexOf(d.act) >= 0) {
+        var n = app().newFoods ? app().newFoods(d.act) : null;
+        if (!n) return false;
+        if (n.tried + n.add > FREE_FOODS) { TR.why = 'foods'; return true; }
+        return false;
+      }
+      if (d.act && LOCKED_ACTS.indexOf(d.act) >= 0) return true;
+      if (d.mark) return true;
+      if (d.recipe && FREE_RECIPES.indexOf(d.recipe) < 0) return true;
+      return false;
+    },
+    priceCard: function (nFoods, nRecipes) {
+      if (TR.full) {
+        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>פתוחה</span></div>" +
+          "<p style='margin:0'>תודה! כל האפשרויות באפליקציה פתוחות לך.</p></section>";
+      }
+      if (WEB) {
+        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3></div>" +
+          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, אהובים, סיכום לרופא ויותר מילד אחד.</li></ul>" +
+          "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p></section>";
+      }
+      return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
+        "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים, כל " + nRecipes + " המתכונים, ארוחות שמורות, אהובים, סיכום לרופא ויותר מילד אחד.</li>" +
+        "<li>בלי מנוי ובלי חיובים חוזרים.</li></ul>" +
+        "<button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button>" +
+        "<button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button>" +
+        "<p class='note' style='margin:0'>התשלום דרך Apple. אפשר לשחזר את הרכישה בכל מכשיר עם אותו Apple ID.</p></section>";
+    },
+    paywall: function () {
+      closePaywall();
+      var w = document.createElement('div');
+      w.id = 'tr-paywall';
+      w.innerHTML =
+        "<div class='scrim' data-tr-close style='z-index:40'></div>" +
+        "<div class='sheet' style='z-index:41' role='dialog' aria-modal='true' aria-labelledby='tr-pw-t'><div class='in'><div class='grab'></div>" +
+        "<div class='sheet-head'><h2 id='tr-pw-t'>הגרסה המלאה</h2><button class='x' type='button' data-tr-close aria-label='סגירה'>×</button></div>" +
+        "<p style='margin:0'>" + (WEB ? (TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים." : "האפשרות הזאת שייכת לגרסה המלאה.") : TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים. כדי להמשיך לרשום, פותחים את הגרסה המלאה פעם אחת, והיא שלכם לתמיד." : "האפשרות הזאת שייכת לגרסה המלאה. פותחים אותה פעם אחת, והיא שלכם לתמיד.") + "</p>" +
+        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>אהובים ורשימת רוצים לנסות</li><li>סיכום היומן לרופא</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
+        (WEB ? "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p>" +
+               "<button class='btn ghost' type='button' data-tr-close>הבנתי</button><p class='note' style='margin:0'>" :
+        "<button class='btn' type='button' data-tr='buy'>לפתיחה ב-" + esc(TR.price) + "</button>" +
+        "<button class='btn ghost' type='button' data-tr='restore'>כבר קניתי – שחזור רכישה</button>" +
+        "<p class='note' style='margin:0'>תשלום חד-פעמי דרך Apple, בלי מנוי ובלי חיובים חוזרים. ") +
+        "<a class='link' href='" + TERMS + "' target='_blank' rel='noopener'>תנאי שימוש</a> · " +
+        "<a class='link' href='" + PRIVACY + "' target='_blank' rel='noopener'>מדיניות פרטיות</a></p>" +
+        "</div></div>";
+      document.body.appendChild(w);
+      document.body.classList.add('lock');
+      var x = w.querySelector('.x'); x && x.focus();
+    },
+    buy: function () {
+      if (!IAP || TR.busy) return;
+      TR.busy = true; setBusy(true);
+      IAP.purchaseProduct({ productIdentifier: PRODUCT, productType: 'inapp', quantity: 1 })
+        .then(function (tx) {
+          if (tx && tx.productIdentifier && tx.productIdentifier !== PRODUCT) throw new Error('wrong product');
+          unlock(true);
+          closePaywall();
+          toast('הגרסה המלאה נפתחה. תודה!');
+        })
+        .catch(function (e) {
+          var m = String((e && (e.message || e.code)) || e || '');
+          if (/cancel/i.test(m)) return;
+          if (/pending|deferred/i.test(m)) { toast('הרכישה ממתינה לאישור'); return; }
+          toast('הרכישה לא הושלמה. נסו שוב בעוד רגע.');
+        })
+        .then(function () { TR.busy = false; setBusy(false); });
+    },
+    restore: function () {
+      if (!IAP || TR.busy) return;
+      TR.busy = true; setBusy(true);
+      IAP.restorePurchases()
+        .catch(function () {})
+        .then(function () { return checkPurchase(); })
+        .then(function (ok) {
+          if (ok) { closePaywall(); toast('הרכישה שוחזרה'); }
+          else toast('לא נמצאה רכישה ב-Apple ID הזה');
+        })
+        .catch(function () { toast('לא הצלחנו לבדוק מול Apple. נסו שוב בעוד רגע.'); })
+        .then(function () { TR.busy = false; setBusy(false); });
+    }
+  };
+
+  function setBusy(on) {
+    document.querySelectorAll('[data-tr="buy"],[data-tr="restore"],[data-act="buy"],[data-act="restore"]').forEach(function (b) {
+      b.disabled = on; b.style.opacity = on ? '.6' : '';
+    });
+  }
+  function closePaywall() {
+    var w = document.getElementById('tr-paywall');
+    if (w) w.remove();
+    var layer = document.getElementById('layer');
+    if (!layer || !layer.firstChild) document.body.classList.remove('lock');
+  }
+  function unlock(on) {
+    if (TR.full === on) return;
+    TR.full = on;
+    TR.persist(FULL_KEY, on ? '1' : '0');
+    rerender();
+  }
+  function checkPurchase() {
+    if (!IAP) return Promise.resolve(false);
+    return IAP.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true })
+      .then(function (r) {
+        var ok = ((r && r.purchases) || []).some(function (p) { return p.productIdentifier === PRODUCT && !p.revocationDate; });
+        if (ok) unlock(true);
+        return ok;
+      })
+      .catch(function () { return TR.full; });
+  }
+  function loadPrice() {
+    if (!IAP) return;
+    IAP.getProducts({ productIdentifiers: [PRODUCT], productType: 'inapp' })
+      .then(function (r) {
+        var p = r && r.products && r.products[0];
+        if (p && p.priceString) { TR.price = p.priceString; rerender(); }
+      })
+      .catch(function () {});
+  }
+  if (IAP && IAP.addListener) {
+    try {
+      IAP.addListener('transactionUpdated', function (tx) {
+        if (tx && tx.productIdentifier === PRODUCT && !tx.revocationDate) unlock(true);
+        else if (tx && tx.productIdentifier === PRODUCT && tx.revocationDate) unlock(false);
+      });
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tr],[data-tr-close]');
+    if (!el) return;
+    if (el.hasAttribute('data-tr-close')) { closePaywall(); return; }
+    if (el.getAttribute('data-tr') === 'buy') TR.buy();
+    if (el.getAttribute('data-tr') === 'restore') TR.restore();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePaywall(); });
+
+  // restore saved data, then start
+  if (!Prefs) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    return;
+  }
+  var fallback = setTimeout(start, 2500);
+  Prefs.keys()
+    .then(function (r) {
+      var keys = (r && r.keys) || [];
+      return Promise.all(keys.map(function (k) {
+        return Prefs.get({ key: k }).then(function (v) {
+          if (v == null || v.value == null) return;
+          if (k === FULL_KEY) { TR.full = v.value === '1'; return; }
+          try { localStorage.setItem(k, v.value); } catch (e) {}
+        });
+      }));
+    })
+    .catch(function () {})
+    .then(function () {
+      clearTimeout(fallback);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    });
+})();
