@@ -12,9 +12,9 @@
   var SUPPORT = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html';
   var PRODUCT = 'Teima_rishona_full';
   var FULL_KEY = 'tr-full';
-  var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet'];
+  var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet', 'babysoup', 'avobanana', 'semopear', 'bakedapple'];
   var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save'];
-  var FREE_FOODS = 5; // free version: logging up to 5 different foods
+  var FREE_FOODS = 15; // free version: logging up to 15 different foods (about the first two weeks)
   var LOG_ACTS = ['log', 'multi-save'];
   var TERMS = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html';
   var PRIVACY = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/privacy.html';
@@ -86,7 +86,6 @@
         return false;
       }
       if (d.act && LOCKED_ACTS.indexOf(d.act) >= 0) return true;
-      if (d.mark) return true;
       if (d.recipe && FREE_RECIPES.indexOf(d.recipe) < 0) return true;
       return false;
     },
@@ -97,13 +96,13 @@
       }
       if (WEB) {
         return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3></div>" +
-          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, אהובים, סיכום לרופא ויותר מילד אחד.</li></ul>" +
+          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li></ul>" +
           "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p></section>";
       }
       return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
-        "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים, כל " + nRecipes + " המתכונים, ארוחות שמורות, אהובים, סיכום לרופא ויותר מילד אחד.</li>" +
+        "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li>" +
         "<li>בלי מנוי ובלי חיובים חוזרים.</li></ul>" +
         "<button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button>" +
         "<button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button>" +
@@ -118,7 +117,7 @@
         "<div class='sheet' style='z-index:41' role='dialog' aria-modal='true' aria-labelledby='tr-pw-t'><div class='in'><div class='grab'></div>" +
         "<div class='sheet-head'><h2 id='tr-pw-t'>הגרסה המלאה</h2><button class='x' type='button' data-tr-close aria-label='סגירה'>×</button></div>" +
         "<p style='margin:0'>" + (WEB ? (TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים." : "האפשרות הזאת שייכת לגרסה המלאה.") : TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים. כדי להמשיך לרשום, פותחים את הגרסה המלאה פעם אחת, והיא שלכם לתמיד." : "האפשרות הזאת שייכת לגרסה המלאה. פותחים אותה פעם אחת, והיא שלכם לתמיד.") + "</p>" +
-        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>אהובים ורשימת רוצים לנסות</li><li>סיכום היומן לרופא</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
+        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
         (WEB ? "<p class='note' style='margin:0'>באנדרואיד הגרסה המלאה עוד לא זמינה. <a class='link' href='" + SUPPORT + "' target='_blank' rel='noopener'>לפרטים וליצירת קשר</a></p>" +
                "<button class='btn ghost' type='button' data-tr-close>הבנתי</button><p class='note' style='margin:0'>" :
         "<button class='btn' type='button' data-tr='buy'>לפתיחה ב-" + esc(TR.price) + "</button>" +
