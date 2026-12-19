@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טעימה ראשונה לאנדרואיד – הרשמה לבודקות</title>
+<meta name="description" content="רוצה את טעימה ראשונה באנדרואיד? הירשמי כבודקת והאפליקציה תגיע אלייך לפני כולם.">
+<meta property="og:title" content="טעימה ראשונה לאנדרואיד – מחפשות בודקות">
+<meta property="og:description" content="אפליקציה בעברית לתחילת מוצקים: מה מגישים, באיזה גיל ואיך, מעקב אלרגנים ויומן טעימות.">
+<meta name="theme-color" content="#FBF7EC">
+<style>
+:root{--bg:#EFE9DD;--surface:#FAF6EE;--ink:#2E2A22;--muted:#6E6556;--line:#E0D6C3;--leaf:#5E7A3A;--leaf-soft:#E5E9D2;--plum:#B0583A;--danger:#A8322A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Rubik",Arial,sans-serif;font-size:17px;line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:28px 20px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 22px}
+.logo{width:72px;height:72px;border-radius:18px;background:var(--plum);display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 14px}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 22px}
+ol{padding-inline-start:22px;margin:0 0 22px}
+ol li{margin-bottom:6px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type=email]{width:100%;font-size:18px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;direction:ltr;text-align:left}
+input[type=email]:focus{outline:none;border-color:var(--leaf)}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:18px}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--leaf);flex:none}
+button{width:100%;font-size:19px;font-weight:700;padding:15px;border:0;border-radius:14px;background:var(--leaf);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{margin-top:14px;font-size:15px;text-align:center}
+.err{color:var(--danger)}
+.done{text-align:center}
+.done .big{font-size:48px}
+.done a{display:inline-block;margin-top:10px;color:var(--leaf);font-weight:700}
+.iphone{margin-top:18px;font-size:14px;color:var(--muted);text-align:center}
+.iphone a{color:var(--plum)}
+</style>
+</head>
+<body>
+<main>
+<div class="card" id="formCard">
+  <div class="logo" aria-hidden="true">🥄</div>
+  <h1>טעימה ראשונה מגיעה לאנדרואיד</h1>
+  <p class="sub">אפליקציה בעברית לתחילת מוצקים: מה מגישים לתינוק, באיזה גיל ואיך, עם מעקב אלרגנים ויומן טעימות.</p>
+  <ol>
+    <li>משאירה כאן את כתובת ה-Gmail שלך</li>
+    <li>תוך זמן קצר תקבלי במייל קישור להורדה מ-Google Play</li>
+    <li>משאירה את האפליקציה בטלפון שבועיים</li>
+  </ol>
+  <form id="f" novalidate>
+    <label for="email">כתובת Gmail</label>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" required>
+    <div class="hint">צריך את המייל שמחובר ל-Google Play בטלפון.</div>
+    <div class="check"><input type="checkbox" id="android" required><label for="android" style="font-weight:400;margin:0">יש לי טלפון אנדרואיד</label></div>
+    <button id="btn" type="submit">אני רוצה להצטרף</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+  <p class="iphone">יש לך אייפון? <a href="https://apps.apple.com/il/app/id6840099854">טעימה ראשונה כבר ב-App Store</a></p>
+</div>
+<div class="card done" id="doneCard" hidden>
+  <div class="big">💛</div>
+  <h1>תודה, נרשמת!</h1>
+  <p class="sub">בקרוב יגיע אלייך מייל עם קישור להורדה. אם הוא לא מגיע, כדאי לבדוק גם בקידומי מכירות או בספאם.</p>
+</div>
+</main>
+<script>
+const SB_URL="https://vlchziwzxoaltnbbhxro.supabase.co";
+const SB_KEY="sb_publishable_bLO-BApExp5HAQ8";
+const f=document.getElementById("f"),msg=document.getElementById("msg"),btn=document.getElementById("btn");
+f.addEventListener("submit",async e=>{
+  e.preventDefault();msg.textContent="";msg.className="msg";
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="נראה שהמייל לא תקין, אפשר לבדוק שוב?";msg.classList.add("err");return;}
+  if(!document.getElementById("android").checked){msg.textContent="הבדיקה כרגע רק לטלפונים עם אנדרואיד.";msg.classList.add("err");return;}
+  btn.disabled=true;btn.textContent="שולחת…";
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/android_testers",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({email,app:"teima"})});
+    if(!r.ok&&r.status!==409)throw new Error(r.status);
+    document.getElementById("formCard").hidden=true;document.getElementById("doneCard").hidden=false;
+  }catch(err){msg.textContent="משהו לא עבד. אפשר לנסות שוב בעוד רגע.";msg.classList.add("err");btn.disabled=false;btn.textContent="אני רוצה להצטרף";}
+});
+</script>
+</body>
+</html>
