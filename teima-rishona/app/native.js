@@ -1,4 +1,4 @@
-/* טעימה ראשונה – iPhone layer.
+/* טעימה ראשונה – store-app layer (iPhone and Android).
    1. Restores saved data from the phone's permanent storage, then starts the app.
    2. Saves every change there too (iOS may clear web storage, not this).
    3. One-time purchase of the full version through Apple, with restore. */
@@ -9,6 +9,10 @@
   // web version (Android, added to the home screen): same free limits, no Apple purchase
   var WEB = !NATIVE && !!window.TR_WEB;
   var GATED = NATIVE || WEB;
+  // the store app on Android: purchase through Google Play
+  var ANDROID = NATIVE && C.getPlatform && C.getPlatform() === 'android';
+  var STORE = ANDROID ? 'Google Play' : 'Apple';
+  var STORE_ACCOUNT = ANDROID ? 'חשבון Google' : 'Apple ID';
   var SUPPORT = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html';
   // web: full version by Bit payment, approved by the admin (Supabase, same project as פיהוק)
   var SB_URL = 'https://vlchziwzxoaltnbbhxro.supabase.co';
@@ -39,10 +43,10 @@
       }
     }).catch(function () {});
   }
-  var PRODUCT = 'Teima_rishona_full';
+  var PRODUCT = ANDROID ? 'teima_rishona_full' : 'Teima_rishona_full';
   var FULL_KEY = 'tr-full';
   var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet', 'babysoup', 'avobanana', 'semopear', 'bakedapple'];
-  var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save'];
+  var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save', 'fam-create'];
   var FREE_FOODS = 15; // free version: logging up to 15 different foods (about the first two weeks)
   var LOG_ACTS = ['log', 'multi-save'];
   var TERMS = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html';
@@ -55,6 +59,43 @@
   var Prefs = plugin('Preferences');
   var IAP = plugin('NativePurchases');
   var REVIEW = plugin('InAppReview');
+  var LN = plugin('LocalNotifications');
+
+  // Allergen reminders (full version, or a phone in a shared family journal): local notifications only, nothing leaves the phone.
+  // 7001: an allergen started today -> tomorrow 9:30 "continue, day 2 of 3". 7002: an introduced allergen not given for a week -> "give it this week".
+  function joined() { try { var f = JSON.parse(localStorage.getItem('tr-fam')); return !!(f && f.code); } catch (e) { return false; } }
+  function noop() {}
+  function at(days, h, m) { var d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d; }
+  var remT = 0;
+  function remindSoon() { clearTimeout(remT); remT = setTimeout(scheduleReminders, 1500); }
+  function scheduleReminders() {
+    if (!LN) return;
+    var on = TR.full || joined();
+    try { if (localStorage.getItem('tr-remind') === '0') on = false; } catch (e) {}
+    var d = null; try { d = app().alDue ? app().alDue() : null; } catch (e) {}
+    var list = [];
+    if (on && d) {
+      var who = d.name ? ' של ' + d.name : '';
+      if (d.cont.length) {
+        var c = d.cont[0];
+        list.push({ id: 7001, title: 'טעימה ראשונה', body: 'היום ממשיכים עם ' + c.n + who + ': יום ' + (c.c + 1) + ' מתוך 3.', schedule: { at: at(1, 9, 30), allowWhileIdle: true } });
+      }
+      if (d.keep.length) {
+        var maxAgo = Math.max.apply(null, d.keep.map(function (k) { return k.ago; }));
+        var inDays = 7 - maxAgo; if (inDays < 1) inDays = 2;
+        var names = d.keep.filter(function (k) { return k.ago + inDays >= 7; }).map(function (k) { return k.n; });
+        list.push({ id: 7002, title: 'טעימה ראשונה', body: 'כדאי לתת השבוע' + who + ': ' + names.join(', ') + '. אלרגן שהוכנס ממשיכים לתת באופן קבוע.', schedule: { at: at(inDays, 10, 0), allowWhileIdle: true } });
+      }
+    }
+    LN.cancel({ notifications: [{ id: 7001 }, { id: 7002 }] }).catch(noop).then(function () {
+      if (!list.length) return;
+      return LN.checkPermissions().then(function (p) {
+        if (p && p.display === 'granted') return true;
+        if (p && p.display === 'denied') return false;
+        return LN.requestPermissions().then(function (r) { return !!(r && r.display === 'granted'); });
+      }).then(function (ok) { if (ok) return LN.schedule({ notifications: list }); });
+    }).catch(noop);
+  }
 
   // Ask for an App Store rating with Apple's own prompt (iOS decides whether to show it,
   // at most 3 times a year). We ask once after 10 logged tastings and once after 50.
@@ -88,10 +129,30 @@
       document.addEventListener('visibilitychange', function () { if (!document.hidden && !TR.full) webCheck(); });
     }
     if (NATIVE) {
+      nativePing();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) nativePing(); });
       checkPurchase();
       loadPrice();
+      remindSoon();
+      document.addEventListener('visibilitychange', function () { if (document.hidden) scheduleReminders(); });
       try { var SB = plugin('StatusBar'); SB && SB.setStyle && SB.setStyle({ style: 'DEFAULT' }); } catch (e) {}
     }
+  }
+  // anonymous daily count (iPhone): once a day, a random id of this phone only - no name, no baby data.
+  // The id is kept in the phone's permanent storage too, so a cleared web storage doesn't count the phone twice.
+  function nativePing() {
+    var t = new Date(), day = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate();
+    try { if (localStorage.getItem('trPingDay') === day) return; } catch (e) {}
+    var send = function (id) {
+      sbRpc('teima_ping', { d: id, p: ANDROID ? 'android' : 'ios' }).then(function () { try { localStorage.setItem('trPingDay', day); } catch (e) {} }).catch(function () {});
+    };
+    if (!Prefs) { send(webId()); return; }
+    Prefs.get({ key: 'trDev' }).then(function (r) {
+      var id = r && r.value;
+      if (id) { try { localStorage.setItem('trDev', id); } catch (e) {} }
+      else { id = webId(); Prefs.set({ key: 'trDev', value: id }).catch(function () {}); }
+      send(id);
+    }).catch(function () { send(webId()); });
   }
   function app() { return window.__tr || {}; }
   function rerender() { try { app().render && app().render(); } catch (e) {} }
@@ -108,9 +169,13 @@
     persist: function (key, value) {
       if (Prefs) Prefs.set({ key: key, value: value }).catch(function () {});
       maybeAskReview(value);
+      if (key === 'first-taste-v1') remindSoon();
     },
+    remind: function () { scheduleReminders(); },
     blocked: function (t) {
       if (!GATED || TR.full || !t || !t.dataset) return false;
+      // a phone that joined a shared family journal gets the full version of the family that shared it
+      try { var fam = JSON.parse(localStorage.getItem('tr-fam')); if (fam && fam.code) return false; } catch (e) {}
       var d = t.dataset;
       TR.why = '';
       if (d.act && LOG_ACTS.indexOf(d.act) >= 0) {
@@ -131,18 +196,18 @@
       if (WEB) {
         return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + WEB_PRICE + " · תשלום חד-פעמי</span></div>" +
           "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
           "<li>תשלום אחד בביט, בלי מנוי.</li></ul>" +
           (TR.claim === 'pending' ? "<p class='note' style='margin:0'>הבקשה שלך התקבלה. אחרי אישור התשלום הגרסה המלאה תיפתח כאן אוטומטית.</p>" :
           "<button class='btn' type='button' data-tr='paywall'>לפתיחת הגרסה המלאה</button>") + "</section>";
       }
       return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
         "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא ויותר מילד אחד.</li>" +
+        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים ותזכורות, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
         "<li>בלי מנוי ובלי חיובים חוזרים.</li></ul>" +
         "<button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button>" +
         "<button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button>" +
-        "<p class='note' style='margin:0'>התשלום דרך Apple. אפשר לשחזר את הרכישה בכל מכשיר עם אותו Apple ID.</p></section>";
+        "<p class='note' style='margin:0'>התשלום דרך " + STORE + ". אפשר לשחזר את הרכישה בכל מכשיר עם אותו " + STORE_ACCOUNT + ".</p></section>";
     },
     paywall: function () {
       closePaywall();
@@ -153,11 +218,11 @@
         "<div class='sheet' style='z-index:41' role='dialog' aria-modal='true' aria-labelledby='tr-pw-t'><div class='in'><div class='grab'></div>" +
         "<div class='sheet-head'><h2 id='tr-pw-t'>הגרסה המלאה</h2><button class='x' type='button' data-tr-close aria-label='סגירה'>×</button></div>" +
         "<p style='margin:0'>" + (WEB ? (TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים." : "האפשרות הזאת שייכת לגרסה המלאה.") : TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים. כדי להמשיך לרשום, פותחים את הגרסה המלאה פעם אחת, והיא שלכם לתמיד." : "האפשרות הזאת שייכת לגרסה המלאה. פותחים אותה פעם אחת, והיא שלכם לתמיד.") + "</p>" +
-        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
+        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>יומן משותף עם בן/בת הזוג, הסבים או המטפלת</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
         (WEB ? webPay() + "<p class='note' style='margin:0'>" :
         "<button class='btn' type='button' data-tr='buy'>לפתיחה ב-" + esc(TR.price) + "</button>" +
         "<button class='btn ghost' type='button' data-tr='restore'>כבר קניתי – שחזור רכישה</button>" +
-        "<p class='note' style='margin:0'>תשלום חד-פעמי דרך Apple, בלי מנוי ובלי חיובים חוזרים. ") +
+        "<p class='note' style='margin:0'>תשלום חד-פעמי דרך " + STORE + ", בלי מנוי ובלי חיובים חוזרים. ") +
         "<a class='link' href='" + TERMS + "' target='_blank' rel='noopener'>תנאי שימוש</a> · " +
         "<a class='link' href='" + PRIVACY + "' target='_blank' rel='noopener'>מדיניות פרטיות</a></p>" +
         "</div></div>";
@@ -191,9 +256,9 @@
         .then(function () { return checkPurchase(); })
         .then(function (ok) {
           if (ok) { closePaywall(); toast('הרכישה שוחזרה'); }
-          else toast('לא נמצאה רכישה ב-Apple ID הזה');
+          else toast('לא נמצאה רכישה ב' + (ANDROID ? 'חשבון Google הזה' : '-Apple ID הזה'));
         })
-        .catch(function () { toast('לא הצלחנו לבדוק מול Apple. נסו שוב בעוד רגע.'); })
+        .catch(function () { toast('לא הצלחנו לבדוק מול ' + STORE + '. נסו שוב בעוד רגע.'); })
         .then(function () { TR.busy = false; setBusy(false); });
     }
   };
@@ -281,6 +346,18 @@
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePaywall(); });
+  // Android back button: closes the open sheet first, otherwise sends the app to the background
+  var APPP = ANDROID ? plugin('App') : null;
+  if (APPP && APPP.addListener) {
+    try {
+      APPP.addListener('backButton', function () {
+        if (document.getElementById('tr-paywall')) { closePaywall(); return; }
+        var layer = document.getElementById('layer');
+        if (layer && layer.firstChild && app().closeSheet) { app().closeSheet(); return; }
+        if (APPP.minimizeApp) APPP.minimizeApp();
+      });
+    } catch (e) {}
+  }
 
   // restore saved data, then start
   if (!Prefs) {
