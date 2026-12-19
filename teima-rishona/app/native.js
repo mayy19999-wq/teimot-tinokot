@@ -46,7 +46,7 @@
   var PRODUCT = ANDROID ? 'teima_rishona_full' : 'Teima_rishona_full';
   var FULL_KEY = 'tr-full';
   var FREE_RECIPES = ['oatbanana', 'sptahini', 'zuccomelet', 'babysoup', 'avobanana', 'semopear', 'bakedapple'];
-  var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save', 'fam-create'];
+  var LOCKED_ACTS = ['report', 'copy', 'kid-add', 'cadd', 'meal-save', 'fam-create', 'plan-open'];
   var FREE_FOODS = 15; // free version: logging up to 15 different foods (about the first two weeks)
   var LOG_ACTS = ['log', 'multi-save'];
   var TERMS = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html';
@@ -196,14 +196,14 @@
       if (WEB) {
         return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + WEB_PRICE + " · תשלום חד-פעמי</span></div>" +
           "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, תפריט שבועי, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
           "<li>תשלום אחד בביט, בלי מנוי.</li></ul>" +
           (TR.claim === 'pending' ? "<p class='note' style='margin:0'>הבקשה שלך התקבלה. אחרי אישור התשלום הגרסה המלאה תיפתח כאן אוטומטית.</p>" :
           "<button class='btn' type='button' data-tr='paywall'>לפתיחת הגרסה המלאה</button>") + "</section>";
       }
       return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
         "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים ותזכורות, כל " + nRecipes + " המתכונים, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
+        "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, מעקב אלרגנים ותזכורות, כל " + nRecipes + " המתכונים, תפריט שבועי, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
         "<li>בלי מנוי ובלי חיובים חוזרים.</li></ul>" +
         "<button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button>" +
         "<button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button>" +
@@ -218,7 +218,7 @@
         "<div class='sheet' style='z-index:41' role='dialog' aria-modal='true' aria-labelledby='tr-pw-t'><div class='in'><div class='grab'></div>" +
         "<div class='sheet-head'><h2 id='tr-pw-t'>הגרסה המלאה</h2><button class='x' type='button' data-tr-close aria-label='סגירה'>×</button></div>" +
         "<p style='margin:0'>" + (WEB ? (TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים." : "האפשרות הזאת שייכת לגרסה המלאה.") : TR.why === 'foods' ? "בגרסה החינמית אפשר לרשום עד " + FREE_FOODS + " מאכלים שונים. כדי להמשיך לרשום, פותחים את הגרסה המלאה פעם אחת, והיא שלכם לתמיד." : "האפשרות הזאת שייכת לגרסה המלאה. פותחים אותה פעם אחת, והיא שלכם לתמיד.") + "</p>" +
-        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>יומן משותף עם בן/בת הזוג, הסבים או המטפלת</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
+        "<ul class='clean'><li>רישום טעימות בלי הגבלה</li><li>רישום כמה מאכלים יחד, ושמירת ארוחות קבועות</li><li>מעקב אלרגנים ותזכורות</li><li>כל המתכונים</li><li>סיכום היומן לרופא</li><li>תפריט שבועי ורשימת קניות</li><li>יומן משותף עם בן/בת הזוג, הסבים או המטפלת</li><li>יותר מילד אחד, ומאכלים משלכם</li></ul>" +
         (WEB ? webPay() + "<p class='note' style='margin:0'>" :
         "<button class='btn' type='button' data-tr='buy'>לפתיחה ב-" + esc(TR.price) + "</button>" +
         "<button class='btn ghost' type='button' data-tr='restore'>כבר קניתי – שחזור רכישה</button>" +
