@@ -57,6 +57,16 @@ ul{margin:6px 0 0;padding-inline-start:18px}
       <div class="stat"><b id="sTot">–</b><span>סה״כ מאז ההתחלה</span></div>
     </div>
     <section class="card" style="margin-top:14px">
+      <div class="row"><b>קנו את הגרסה המלאה</b><span class="note" id="paid7"></span></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><b id="pAll">–</b><span>סה״כ משלמים</span></div>
+        <div class="stat"><b id="pApple">–</b><span>אפל (אייפון)</span></div>
+        <div class="stat"><b id="pGoogle">–</b><span>גוגל פליי</span></div>
+        <div class="stat"><b id="pBit">–</b><span>ביט (אתר)</span></div>
+      </div>
+      <p class="note" id="pNote" style="margin-top:8px"></p>
+    </section>
+    <section class="card" style="margin-top:14px">
       <div class="row"><b>תשלומים בביט (אנדרואיד)</b><span class="note" id="paidN"></span></div>
       <p class="note">בודקים בביט שהתשלום הגיע, ומאשרים. הגרסה המלאה נפתחת אצלה אוטומטית.</p>
       <div id="claims" style="margin-top:8px"></div>
@@ -70,7 +80,8 @@ ul{margin:6px 0 0;padding-inline-start:18px}
       <b>מה נספר כאן</b>
       <ul class="note">
         <li>גרסת האתר (אנדרואיד וכל דפדפן): כל טלפון נספר פעם ביום, לפי מזהה אקראי בלבד – בלי שם, מייל או נתוני תינוק.</li>
-        <li>אייפון: ההורדות, הרכישות והשימוש נמצאים ב-<a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect → Analytics</a> ובאפליקציית App Store Connect בטלפון.</li>
+        <li>רכישות באייפון ובגוגל פליי: האפליקציה שולחת רק את מזהה הרכישה של החנות (בלי שם או מייל), כך שאותה רכישה בכמה טלפונים נספרת פעם אחת. הסכומים המדויקים, אחרי עמלה, נמצאים בחנויות.</li>
+        <li>אייפון: ההורדות, ההכנסות והשימוש נמצאים גם ב-<a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect → Analytics</a> ובאפליקציית App Store Connect בטלפון.</li>
       </ul>
     </section>
   </div>
@@ -119,6 +130,14 @@ async function show() {
     g += `<rect x="${X}" y="${H - 14 - hn}" width="${bw - 4}" height="${hn}" rx="3" fill="#C2502F"/>`;
     if (i % 5 === 0 || i === n - 1) g += `<text x="${X + (bw - 4) / 2}" y="${H - 2}" text-anchor="middle">${x.d.slice(8)}/${x.d.slice(5, 7)}</text>`;
   });
+  const pd = d.paid || {}, pa = pd.apple || 0, pg = pd.google || 0, pb = pd.bit || 0;
+  $('#pAll').textContent = d.paid ? pa + pg + pb : '–';
+  $('#pApple').textContent = d.paid ? pa : '–'; $('#pGoogle').textContent = d.paid ? pg : '–'; $('#pBit').textContent = d.paid ? pb : '–';
+  $('#paid7').textContent = d.paid_7d ? d.paid_7d + ' חדשים השבוע' : '';
+  $('#pNote').textContent = !d.paid ? 'ספירת הרכישות עוד לא מוכנה (צריך להריץ את teima-store-purchases.sql ב-Supabase).' :
+    'קונה מאפל או מגוגל נספרת כשהיא פותחת את האפליקציה אחרי העדכון שמוסיף את הספירה. מי שקנתה קודם תיספר ברגע שתעדכן ותפתח.' +
+    (d.family_shared ? ' ' + d.family_shared + ' קיבלו דרך שיתוף משפחתי של אפל (לא נספרו).' : '') +
+    (d.test_buys ? ' ' + d.test_buys + ' רכישות בדיקה לא נספרו.' : '');
   loadClaims();
   $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr" role="img" aria-label="שימוש יומי. היום: ${last.users}">${g}</svg>`;
 }
