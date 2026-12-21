@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>תמלול</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F4FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תמלול">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#F6F4FF;--card:#fff;--ink:#1E1B33;--mute:#6B6785;--acc:#5B4CE6;--acc2:#EEEBFF;--line:#E6E2F5;--err:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Heebo",Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:28px;margin:6px 0 2px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(40,30,120,.05)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+.primary{background:var(--acc);color:#fff}
+.ghost{background:var(--acc2);color:var(--acc);margin-top:10px}
+.rec{background:#E5484D;color:#fff}
+.btn:disabled{opacity:.55}
+label{display:block;font-weight:700;margin:0 0 6px;font-size:15px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#FBFAFF;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.hint{color:var(--mute);font-size:13px;margin-top:6px}
+#out{white-space:pre-wrap;font-size:18px;line-height:1.75}
+.row{display:flex;gap:8px;margin-top:14px}
+.row .btn{margin:0;padding:12px;font-size:16px}
+.status{display:flex;align-items:center;gap:12px;color:var(--mute)}
+.spin{width:22px;height:22px;border:3px solid var(--acc2);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{color:var(--err)}
+.hist h2{font-size:17px;margin:4px 0 8px}
+.item{border-top:1px solid var(--line);padding:10px 0;cursor:pointer}
+.item:first-of-type{border-top:0}
+.item small{color:var(--mute);display:block}
+.item p{margin:2px 0 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+details{color:var(--mute);font-size:14px}
+summary{cursor:pointer;font-weight:700;color:var(--acc)}
+[hidden]{display:none!important}
+.timer{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <h1>תמלול</h1>
+  <p class="sub">מעלים הקלטה ומקבלים את מה שנאמר, מילה במילה.</p>
+
+  <section class="card" id="lock" hidden>
+    <label for="code">קוד כניסה</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="הקוד שקיבלת">
+    <button class="btn primary" id="saveCode" style="margin-top:12px">כניסה</button>
+    <div class="hint">מקלידים פעם אחת, והטלפון זוכר.</div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <input type="file" id="file" accept="audio/*,video/*,.m4a,.opus,.ogg,.mp3,.wav,.aac,.amr,.mp4,.mov,.webm" hidden>
+      <button class="btn primary" id="pick">📂 בחירת הקלטה</button>
+      <button class="btn ghost" id="recBtn">🎙️ הקלטה עכשיו</button>
+      <div style="margin-top:16px">
+        <label for="ctx">על מה מדובר? <span style="font-weight:400;color:var(--mute)">(לא חובה)</span></label>
+        <textarea id="ctx" placeholder="למשל: חברה שואלת על בית החולים עם אליאן"></textarea>
+        <div class="hint">שמות ונושא עוזרים לתמלול להיות מדויק יותר.</div>
+      </div>
+      <details style="margin-top:12px">
+        <summary>איך מעבירים הקלטה מוואטסאפ?</summary>
+        <p>באייפון: לחיצה ארוכה על ההקלטה ← העברה ← כפתור השיתוף ← "שמירה בקבצים". אחר כך כאן: "בחירת הקלטה" ← בוחרים את הקובץ.</p>
+        <p>באנדרואיד: לחיצה ארוכה ← שיתוף ← שמירה בקבצים, ואז "בחירת הקלטה".</p>
+      </details>
+    </section>
+
+    <section class="card" id="busy" hidden><div class="status"><div class="spin"></div><span id="busyTxt">מתמללת…</span></div></section>
+
+    <section class="card" id="res" hidden>
+      <div id="out"></div>
+      <div class="row">
+        <button class="btn primary" id="copy">העתקה</button>
+        <button class="btn ghost" id="share">שיתוף</button>
+      </div>
+    </section>
+
+    <section class="card hist" id="hist" hidden>
+      <h2>תמלולים קודמים</h2>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<script>
+const FN="https://vlchziwzxoaltnbbhxro.supabase.co/functions/v1/transcribe";
+const KEY="sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr";
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let code=ls.get("tm_code","");
+let hist=[];try{hist=JSON.parse(ls.get("tm_hist","[]"))||[]}catch(e){hist=[]}
+
+function show(){ $("#lock").hidden=!!code; $("#app").hidden=!code; renderHist(); }
+$("#saveCode").onclick=()=>{const c=$("#code").value.trim().toLowerCase(); if(!c)return; code=c; ls.set("tm_code",c); show();};
+
+function renderHist(){
+  $("#hist").hidden=!hist.length;
+  $("#list").innerHTML="";
+  hist.forEach((h,i)=>{const d=document.createElement("div");d.className="item";
+    const t=document.createElement("small");t.textContent=new Date(h.t).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})+(h.n?" · "+h.n:"");
+    const p=document.createElement("p");p.textContent=h.x;d.append(t,p);d.onclick=()=>{showResult(h.x);scrollTo({top:0,behavior:"smooth"})};$("#list").append(d)});
+}
+function showResult(t){ $("#out").textContent=t; $("#res").hidden=false; }
+function busy(on,txt){ $("#busy").hidden=!on; if(txt)$("#busyTxt").textContent=txt; $("#pick").disabled=on; if(!recording)$("#recBtn").disabled=on; }
+function err(m){ $("#out").innerHTML=""; const e=document.createElement("span"); e.className="err"; e.textContent=m; $("#out").append(e); $("#res").hidden=false; }
+
+const MSG={code:"הקוד לא נכון. אפשר להקליד אותו שוב.",big:"ההקלטה גדולה מדי (עד כ‑40MB).",quota:"הגענו למכסה היומית. אפשר לנסות שוב מחר.",empty:"הקובץ ריק.",busy:"משהו לא עבד. אפשר לנסות שוב בעוד רגע."};
+
+async function send(blob,name){
+  if(blob.size>40*1024*1024){err(MSG.big);return}
+  const mins=Math.max(1,Math.round(blob.size/1e6));
+  busy(true, blob.size>3e6?"מתמללת… הקלטה ארוכה יכולה לקחת עד כמה דקות":"מתמללת…");
+  $("#res").hidden=true;
+  try{
+    const r=await fetch(FN,{method:"POST",headers:{apikey:KEY,"x-code":code,"x-mime":blob.type||guess(name),"x-context":encodeURIComponent($("#ctx").value.trim()),"Content-Type":"application/octet-stream"},body:blob});
+    const j=await r.json().catch(()=>({error:"busy"}));
+    if(!r.ok||!j.text){ if(j.error==="code"){code="";ls.set("tm_code","");show();} err(MSG[j.error]||MSG.busy); return; }
+    showResult(j.text);
+    hist.unshift({t:Date.now(),x:j.text,n:name||""}); hist=hist.slice(0,30); ls.set("tm_hist",JSON.stringify(hist)); renderHist();
+  }catch(e){ err("אין חיבור לאינטרנט, או שהתמלול לקח יותר מדי זמן. אפשר לנסות שוב."); }
+  finally{ busy(false); }
+}
+function guess(n){n=(n||"").toLowerCase();if(/\.(opus|ogg)$/.test(n))return"audio/ogg";if(/\.mp3$/.test(n))return"audio/mpeg";if(/\.wav$/.test(n))return"audio/wav";if(/\.aac$/.test(n))return"audio/aac";if(/\.amr$/.test(n))return"audio/amr";if(/\.webm$/.test(n))return"audio/webm";if(/\.mov$/.test(n))return"video/quicktime";if(/\.mp4$/.test(n))return"video/mp4";return"audio/mp4"}
+
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0]; e.target.value=""; if(f)send(f,f.name);};
+
+let recording=false,mr=null,chunks=[],tStart=0,tick=null;
+$("#recBtn").onclick=async()=>{
+  if(recording){ mr.stop(); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+    mr=new MediaRecorder(stream,type?{mimeType:type}:undefined); chunks=[];
+    mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop()); recording=false; clearInterval(tick);
+      const b=$("#recBtn"); b.className="btn ghost"; b.textContent="🎙️ הקלטה עכשיו";
+      const blob=new Blob(chunks,{type:(mr.mimeType||"audio/mp4").split(";")[0]}); if(blob.size)send(blob,"הקלטה");};
+    mr.start(); recording=true; tStart=Date.now();
+    const b=$("#recBtn"); b.className="btn rec"; b.style.marginTop="10px";
+    const upd=()=>{const s=Math.floor((Date.now()-tStart)/1000); b.innerHTML="⏹ עצירה ותמלול <span class='timer'>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</span>"}; upd(); tick=setInterval(upd,500);
+  }catch(e){ err("אין גישה למיקרופון. צריך לאשר גישה בהגדרות הדפדפן."); }
+};
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#out").textContent);$("#copy").textContent="הועתק ✓";setTimeout(()=>$("#copy").textContent="העתקה",1500)}catch(e){}};
+$("#share").onclick=async()=>{const t=$("#out").textContent;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$("#share").textContent="הועתק ✓"}}catch(e){}};
+show();
+</script>
+</body>
+</html>
