@@ -366,14 +366,15 @@ button.stat{align-items:stretch}
 <div id="layer"></div>
 
 <script>/* Android: invite web users to the Google Play test (shown until closed or joined) */
-(function(){try{if(!/Android/i.test(navigator.userAgent))return;if(localStorage.getItem("trPlayAsk2")==="done")return;if(!localStorage.getItem("trDev"))return;/* returning users only, not over the first-run sheet */
+(function(){try{if(!/Android/i.test(navigator.userAgent))return;if(localStorage.getItem("trPlayAsk2")==="done")return;/* new and returning users; waits until no sheet (e.g. the first-run disclaimer) is open */
 var go=function(){var d=document.createElement("div");d.id="playAsk";d.setAttribute("role","dialog");d.setAttribute("aria-label","טעימה ראשונה ב-Google Play");
 d.style.cssText="position:fixed;inset:auto 12px 86px 12px;z-index:9999;background:#FAF6EE;border:1px solid #E0D6C3;border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);direction:rtl;font-size:15px;line-height:1.5;color:#2E2A22;max-width:480px;margin:0 auto";
 d.innerHTML='<button type="button" aria-label="סגירה" style="position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;color:#6E6556;cursor:pointer;padding:4px 8px">×</button><b style="font-size:17px;display:block;margin-bottom:4px">טעימה ראשונה מגיעה ל-Google Play 🎉</b>רוצה את האפליקציה בחנות של אנדרואיד? הירשמי כבודקת ותקבלי קישור להורדה.<br><b style="color:#5E7A3A">🎁 12 הבודקות הראשונות מקבלות את הגרסה המלאה בחינם!</b><a href="../android.html" style="display:block;text-align:center;margin-top:12px;background:#5E7A3A;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px">אני רוצה להצטרף</a>';
 var close=function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}d.remove()};
 d.querySelector("button").onclick=close;d.querySelector("a").addEventListener("click",function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}});
 document.body.appendChild(d)};
-if(document.readyState==="loading")addEventListener("DOMContentLoaded",function(){setTimeout(go,1500)});else setTimeout(go,1500)}catch(e){}})();</script>
+var ready=function(){if(document.querySelector(".scrim,.sheet")){setTimeout(ready,1200);return}setTimeout(go,2500)};
+if(document.readyState==="loading")addEventListener("DOMContentLoaded",function(){setTimeout(ready,1500)});else setTimeout(ready,1500)}catch(e){}})();</script>
 <script>window.TR_WEB=true;if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));(function(){try{var t=new Date(),m=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(localStorage.getItem("trPingDay")===m)return;var id=localStorage.getItem("trDev");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,24);localStorage.setItem("trDev",id)}fetch("https://vlchziwzxoaltnbbhxro.supabase.co/rest/v1/rpc/teima_ping",{method:"POST",headers:{apikey:"sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr","Content-Type":"application/json"},body:JSON.stringify({d:id,p:/Android/i.test(navigator.userAgent)?"android":"web"})}).then(function(r){if(r.ok)localStorage.setItem("trPingDay",m)}).catch(function(){})}catch(e){}})();</script>
 <script src="native.js"></script>
 <script type="text/plain" id="tr-main">
