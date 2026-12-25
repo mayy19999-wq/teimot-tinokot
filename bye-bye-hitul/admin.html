@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ביי ביי חיתול – ניהול</title>
+<style>
+:root{--bg:#EEF6FF;--card:#fff;--ink:#22304A;--muted:#5C6980;--line:#D5E3F3;--accent:#2563B8;--soft:#F6E3D9;--web:#5E7A3A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.4rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+form{display:flex;flex-direction:column;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:left}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);padding:6px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.err{color:#A8322A}
+.claim{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.claim .who{flex:1;min-width:0}.claim .who b{display:block}
+.claim button{padding:6px 12px;font-size:.9rem}.claim .no{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.pill{font-size:.8rem;padding:2px 8px;border-radius:99px;background:#EEF3E6;color:#5E7A3A}.pill.r{background:#F6E3D9;color:#A8322A}
+svg text{font-size:10px;fill:var(--muted)}
+a{color:var(--accent)}
+ul{margin:6px 0 0;padding-inline-start:18px}
+
+#dash>*+*{margin-top:14px}
+.buy{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1>ביי ביי חיתול – ניהול</h1><button class="ghost" id="out" hidden>יציאה</button></div>
+  <section class="card" id="login" hidden>
+    <form id="f">
+      <p class="note">כניסה עם חשבון המנהלת של פיהוק.</p>
+      <label>מייל<input id="em" type="email" autocomplete="username" required></label>
+      <label>סיסמה<input id="pw" type="password" autocomplete="current-password" required></label>
+      <div id="ts"></div>
+      <button type="submit">כניסה</button>
+    </form>
+  </section>
+  <p class="note err" id="msg" role="status"></p>
+  <div id="dash" hidden>
+    <section class="card">
+      <div class="row"><b>כמה נכנסו</b><button class="ghost" id="again">רענון</button></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><b id="sToday">–</b><span>היום</span></div>
+        <div class="stat"><b id="s7">–</b><span>ב-7 הימים האחרונים</span></div>
+        <div class="stat"><b id="sTot">–</b><span>סה״כ</span></div>
+        <div class="stat"><b id="sRet">–</b><span>חזרו ביום נוסף</span></div>
+      </div>
+      <p class="note" id="plat" style="margin-top:8px"></p>
+    </section>
+    <section class="card">
+      <div class="row"><b>כמה שילמו</b><span class="note" id="paid7"></span></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><b id="pAll">–</b><span>סה״כ משלמים</span></div>
+        <div class="stat"><b id="pPct">–</b><span>מתוך מי שנכנסו לאפליקציה</span></div>
+        <div class="stat"><b id="pApple">–</b><span>אפל (אייפון)</span></div>
+        <div class="stat"><b id="pGoogle">–</b><span>גוגל פליי</span></div>
+      </div>
+      <div id="buys" style="margin-top:10px"></div>
+      <p class="note" id="pNote" style="margin-top:8px"></p>
+    </section>
+    <section class="card">
+      <b>כניסות ב-30 הימים האחרונים</b>
+      <div id="chart" style="margin-top:8px"></div>
+      <p class="note">עמודה = כמה טלפונים נכנסו באותו יום. החלק הכהה = חדשים.</p>
+    </section>
+    <section class="card">
+      <b>מה נספר כאן</b>
+      <ul class="note">
+        <li>הספירה מתחילה בגרסה 1.0.1. מי שעוד לא עדכנו לא נספרים.</li>
+        <li>כל טלפון נספר פעם אחת ביום, לפי מספר אקראי, בלי שם ובלי פרטים על הילד.</li>
+        <li>מי שקנו לפני העדכון ייספרו כשיעדכנו ויפתחו את האפליקציה.</li>
+        <li>הסכומים המדויקים, אחרי עמלה, נמצאים ב-App Store Connect.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// the login is Pihuk's; the numbers come from the potty app's own server, which checks that login
+const sb = createClient('https://vlchziwzxoaltnbbhxro.supabase.co', 'sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr');
+const API = 'https://erspsofhocpcucunzxoi.supabase.co/functions/v1/admin-dashboard';
+const $ = s => document.querySelector(s);
+const PL = { web: 'אתר', android: 'אנדרואיד', ios: 'אייפון' };
+
+// security check (Cloudflare Turnstile) through פיהוק's captcha page, like the iPhone app
+const TS = { el: null, token: null };
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.pihukTs || e.origin !== 'https://pihuk.netlify.app' || !TS.el || e.source !== TS.el.contentWindow) return;
+  if (d.token) TS.token = d.token; if (d.expired) TS.token = null;
+  if (d.show) TS.el.style.height = '72px'; if (d.hide || d.token) TS.el.style.height = '0';
+});
+function tsFrame() {
+  if (TS.el) TS.el.remove();
+  TS.token = null; TS.el = document.createElement('iframe');
+  TS.el.src = 'https://pihuk.netlify.app/captcha.html'; TS.el.title = 'בדיקת אבטחה';
+  TS.el.style.cssText = 'border:0;width:310px;max-width:100%;height:0;display:block;margin:0 auto';
+  $('#ts').appendChild(TS.el);
+}
+async function tsToken() { for (let i = 0; i < 150 && !TS.token; i++) await new Promise(r => setTimeout(r, 100)); return TS.token || undefined; }
+
+
+function view(inside) { $('#login').hidden = inside; $('#dash').hidden = !inside; if (!inside && !TS.el) tsFrame(); }
+async function show() {
+  const { data: { session } } = await sb.auth.getSession();
+  $('#out').hidden = !session;
+  if (!session) { view(false); $('#msg').textContent = ''; return; }
+  $('#msg').textContent = 'טוענת…';
+  let r, d;
+  try { r = await fetch(API, { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } }); d = await r.json(); } catch (e) {}
+  if (!r || !r.ok || !d) {
+    if (r && (r.status === 401 || r.status === 403)) view(false);
+    $('#msg').textContent = r?.status === 403 ? 'החשבון הזה אינו חשבון מנהלת.' : r?.status === 401 ? 'צריך להיכנס מחדש.' : 'לא הצלחנו לטעון את המספרים. נסי שוב בעוד רגע.';
+    return;
+  }
+  $('#msg').textContent = ''; view(true); draw(d);
+}
+function draw(d) {
+  const last = d.daily[d.daily.length - 1];
+  $('#sToday').textContent = last.users; $('#s7').textContent = d.active_7d; $('#sTot').textContent = d.total; $('#sRet').textContent = d.returned;
+  $('#plat').textContent = Object.entries(d.by_platform).map(([k, v]) => PL[k] + ': ' + v).join(' · ') || 'עוד אין כניסות.';
+  const a = d.paid.apple, g = d.paid.google, app = (d.by_platform.ios || 0) + (d.by_platform.android || 0);
+  $('#pAll').textContent = a + g; $('#pApple').textContent = a; $('#pGoogle').textContent = g;
+  $('#pPct').textContent = app ? Math.round((a + g) / app * 1000) / 10 + '%' : '–';
+  $('#paid7').textContent = d.paid_7d ? d.paid_7d + ' השבוע' : '';
+  $('#buys').innerHTML = d.recent.map(x => `<div class="buy"><span>${new Date(x.at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span class="note">${x.platform === 'ios' ? 'אפל' : 'גוגל פליי'}</span></div>`).join('') || '<p class="note">עוד אין קניות.</p>';
+  $('#pNote').textContent = [d.refunded && 'החזרים: ' + d.refunded, d.family_shared && 'שיתוף משפחתי (לא נספר): ' + d.family_shared, d.test_buys && 'קניות בדיקה (לא נספרו): ' + d.test_buys].filter(Boolean).join(' · ');
+  const W = 680, H = 200, n = d.daily.length, max = Math.max(1, ...d.daily.map(x => x.users)), bw = W / n;
+  let s = '';
+  d.daily.forEach((x, i) => {
+    const h = x.users / max * (H - 40), hn = x.new / max * (H - 40), X = i * bw + 2;
+    s += `<rect x="${X}" y="${H - 24 - h}" width="${bw - 4}" height="${h}" rx="3" fill="#A9CBF2"><title>${x.d}: ${x.users} (${x.new} חדשים)</title></rect><rect x="${X}" y="${H - 24 - hn}" width="${bw - 4}" height="${hn}" rx="3" fill="#2563B8"/>`;
+    if ((n - 1 - i) % 7 === 0) s += `<text x="${X + (bw - 4) / 2}" y="${H - 2}" text-anchor="middle" style="font-size:20px">${x.d.slice(8)}/${x.d.slice(5, 7)}</text>`;
+  });
+  $('#chart').innerHTML = `<svg viewBox="-20 0 ${W + 40} ${H}" width="100%" style="direction:ltr" role="img" aria-label="כניסות יומיות. היום: ${last.users}">${s}</svg>`;
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault(); $('#msg').textContent = 'נכנסים…';
+  const captchaToken = await tsToken();
+  const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value, options: { captchaToken } });
+  tsFrame();
+  if (error) { $('#msg').textContent = 'הכניסה לא הצליחה. בדקי את המייל והסיסמה.'; return; }
+  show();
+});
+$('#again').addEventListener('click', show);
+$('#out').addEventListener('click', async () => { await sb.auth.signOut(); show(); });
+show();
+</script>
+</body>
+</html>
