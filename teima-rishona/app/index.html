@@ -245,6 +245,19 @@ ol.clean{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;g
 .remind .t span{font-size:.88rem;color:var(--muted)}
 .remind .btn{padding:8px 14px;flex:none}
 .remind.ok{background:var(--plate)}
+.st-dots{display:flex;gap:6px;flex:1}.st-dots i{height:6px;flex:1;border-radius:9px;background:var(--line)}.st-dots i.on{background:var(--leaf)}
+.st-pic{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--leaf-soft);display:grid;place-items:center;color:var(--leaf)}.st-pic svg{width:96px;height:96px}
+.st-pic.no{background:var(--danger-soft);color:var(--danger)}
+.st h2{font-size:1.55rem;text-align:center}.st h2:focus{outline:0}
+.st ol,.st ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:1.08rem}
+.st li{display:flex;gap:10px;align-items:flex-start}.st li>i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--leaf);color:var(--surface);font:700 .95rem/28px var(--body);text-align:center}
+.st .no-l li>i{background:var(--danger)}
+.st-nav{display:flex;gap:8px;position:sticky;bottom:0;background:var(--surface);padding:8px 0}.st-nav .btn:last-child{flex:1}
+.st .frow{justify-content:center}
+@media (max-height:700px){.st-pic{width:84px;height:84px}.st-pic svg{width:56px;height:56px}.st-nav{position:static}}
+.boost{background:var(--leaf-soft);display:flex;flex-direction:column;gap:8px}
+.boost h3{font-size:1.15rem}.boost p{margin:0}
+.boost-b{display:flex;gap:8px;flex-wrap:wrap}.boost-b .btn{flex:1 1 auto}
 .remind.ok .bell{background:var(--ink)}
 .disc{font-size:.78rem;color:var(--muted);margin:4px 0 0;border-top:1px solid var(--line);padding-top:10px}
 /* polish pass: readable accent, press feedback, 3-column library with category headers, calendar months, dated logging */
@@ -367,16 +380,6 @@ button.stat{align-items:stretch}
 
 <div id="layer"></div>
 
-<script>/* Android: invite web users to the Google Play test (shown until closed or joined) */
-(function(){try{if(!/Android/i.test(navigator.userAgent))return;if(localStorage.getItem("trPlayAsk2")==="done")return;/* new and returning users; waits until no sheet (e.g. the first-run disclaimer) is open */
-var go=function(){var d=document.createElement("div");d.id="playAsk";d.setAttribute("role","dialog");d.setAttribute("aria-label","טעימה ראשונה ב-Google Play");
-d.style.cssText="position:fixed;inset:auto 12px 86px 12px;z-index:9999;background:#FAF6EE;border:1px solid #E0D6C3;border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);direction:rtl;font-size:15px;line-height:1.5;color:#2E2A22;max-width:480px;margin:0 auto";
-d.innerHTML='<button type="button" aria-label="סגירה" style="position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;color:#6E6556;cursor:pointer;padding:4px 8px">×</button><b style="font-size:17px;display:block;margin-bottom:4px">טעימה ראשונה מגיעה ל-Google Play 🎉</b>רוצה את האפליקציה בחנות של אנדרואיד? הירשמי כבודקת ותקבלי קישור להורדה.<a href="../android.html" style="display:block;text-align:center;margin-top:12px;background:#5E7A3A;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px">אני רוצה להצטרף</a>';
-var close=function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}d.remove()};
-d.querySelector("button").onclick=close;d.querySelector("a").addEventListener("click",function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}});
-document.body.appendChild(d)};
-var ready=function(){if(document.querySelector(".scrim,.sheet")){setTimeout(ready,1200);return}setTimeout(go,2500)};
-if(document.readyState==="loading")addEventListener("DOMContentLoaded",function(){setTimeout(ready,1500)});else setTimeout(ready,1500)}catch(e){}})();</script>
 <script>window.TR_WEB=true;if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));(function(){try{var t=new Date(),m=t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();if(localStorage.getItem("trPingDay")===m)return;var id=localStorage.getItem("trDev");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,24);localStorage.setItem("trDev",id)}fetch("https://vlchziwzxoaltnbbhxro.supabase.co/rest/v1/rpc/teima_ping",{method:"POST",headers:{apikey:"sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr","Content-Type":"application/json"},body:JSON.stringify({d:id,p:/Android/i.test(navigator.userAgent)?"android":"web"})}).then(function(r){if(r.ok)localStorage.setItem("trPingDay",m)}).catch(function(){})}catch(e){}})();</script>
 <script src="native.js"></script>
 <script type="text/plain" id="tr-main">
@@ -602,7 +605,7 @@ function vGuide(){
    ["6–8 חודשים","מעוך, ובהמשך רצועות רכות","מומלץ להתחיל בירקות ואז לעבור לפירות. בשבועות הראשונים נותנים רק מחית או אוכל מעוך, ועוברים בהדרגה למרקם גס יותר. רק אחרי השבועות הראשונים מוסיפים רצועות רכות בגודל אצבע: בטטה, דלעת, קישוא, בננה, אפרסק. 2–3 ארוחות ביום."],
    ["9–11 חודשים","חתיכות בגודל ביס","רוב התינוקות אוכלים לבד חלק מהאוכל המשפחתי, חתוך קטן או לרצועות. חשוב לא לדחות גושים וחתיכות לאחרי הגיל הזה – זה קשור לקשיי אכילה בהמשך. 3–4 ארוחות ביום."],
    ["מגיל שנה","אוכל משפחתי","אוכלים כמו המשפחה, עם מעט מלח, בלי אבקות מרק ובלי סוכר מוסף. מותר דבש וחלב פרה כמשקה. ממשיכים להיזהר ממאכלים מסוכנים לחנק עד גיל 5."]];
-  return `${vCourse()}<section class="card"><h3 style="font-size:1.15rem;margin-bottom:6px">מרקמים לפי גיל</h3>
+  return `${m==null||m<9?vStart():""}${vCourse()}<section class="card"><h3 style="font-size:1.15rem;margin-bottom:6px">מרקמים לפי גיל</h3>
   <div class="timeline">${T.map((r,i)=>`<div class="tl${i===cur?" now":""}"><span class="when">${r[0]}</span><div><h4>${r[1]}${i===cur?` <span class="tag done">עכשיו</span>`:""}</h4><p>${r[2]}</p></div></div>`).join("")}</div>
   <p class="note" style="margin:10px 0 0">לפי משרד הבריאות: מתחילים בסביבות גיל 6 חודשים. בסביבות גיל 9 חודשים רוב התינוקות אוכלים מאוכל המשפחה בהתאמות. עד גיל 5 נמנעים ממאכלים מסוכנים לחנק, אלא אם הם חתוכים, מעוכים או טחונים. החלוקה המדויקת בין המרקמים, וההתחלה בירקות לפני פירות, הן נוהג מקובל ולא הנחיה של משרד הבריאות.</p></section>
   <section class="card"><h3 style="font-size:1.15rem;margin-bottom:8px">סימנים שהתינוק מוכן</h3>
@@ -621,14 +624,38 @@ function vGuide(){
   ${vPrice()}<section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">יש שאלה? עונים אישית</h3><p class="note" style="margin:0 0 8px">שאלה על האפליקציה, רעיון למאכל שחסר, או משהו שלא עובד: כתבו לנו, ונחזור אליכם בהקדם.</p><a class="btn ghost" href="mailto:mayy19999@gmail.com?subject=%D7%98%D7%A2%D7%99%D7%9E%D7%94%20%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94">כתיבה אלינו במייל</a></section><section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">פרטיות</h3><p style="margin:0">אין הרשמה ואין חשבון. שם התינוק, תאריך הלידה והטעימות נשמרים במכשיר שלכם. הם נשלחים לשרת רק אם תבחרו לשתף את היומן עם המשפחה, ואז רק מי שיש לו את הקוד רואה אותם. אפשר למחוק את כל הטעימות בפרופיל התינוק, ושם אפשר גם למחוק את היומן המשותף מהשרת.</p><p style="margin:8px 0 0;display:flex;gap:14px;flex-wrap:wrap"><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/terms.html" target="_blank" rel="noopener">תנאי שימוש</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html" target="_blank" rel="noopener">תמיכה ויצירת קשר</a><a class="link" href="https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/accessibility.html" target="_blank" rel="noopener">הצהרת נגישות</a></p></section><section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">הבהרה</h3><p style="margin:0">${DISC}</p><p class="note" style="margin:8px 0 0">המידע מבוסס על הנחיות משרד הבריאות להזנת תינוקות (2021) ועל נוהג מקובל.</p></section>`;
 }
 
+/* כרטיסי עידוד: טעימה ראשונה, תזכורת (רק למי שמאשר), והצעה לגרסה המלאה. בכל פעם מוצג כרטיס אחד לכל היותר */
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}if(window.TR&&TR.persist)TR.persist(k,v)};
+function startDay(){if(!S.baby.birth)return null;const d=new Date(S.baby.birth+"T10:00");d.setMonth(d.getMonth()+6);return d}
+function boost(){if(S.sample||!S.ack)return '';
+ const T=window.TR,nat=!!(T&&T.native&&T.canRemind),n=triedSet().size,m=ageMonths(),young=m!=null&&gm(m)<6,ask=nat&&lsG("tr-nudge")==null;
+ const box=(h,p,b)=>`<section class="card boost"><h3>${h}</h3><p>${p}</p><div class="boost-b">${b}</div></section>`;
+ const yes=`<button class="btn" type="button" data-act="nudge-on">כן, תזכירו לי</button><button class="btn ghost" type="button" data-act="nudge-off">לא, תודה</button>`;
+ if(!n){
+  if(!S.baby.birth)return tab==="foods"?box("מתחילים בפרופיל התינוק","שם ותאריך לידה, וההדרכה מתאימה את עצמה לגיל.",`<button class="btn" type="button" data-act="start">מילוי הפרופיל</button>`):'';
+  if(young)return ask?box("עוד לא הגיע הזמן? נזכיר לכם","נשלח תזכורת אחת לקראת גיל 6 חודשים, הגיל שבו מומלץ להתחיל.",yes):'';
+  if(tab!=="allergens"){const wp=weekPlan(m),q=[...wp.filter(f=>f.cat==="veg"),...F.filter(f=>f.cat==="veg"&&f.from<=6&&!f.choke&&!(f.al||[]).length&&!wp.includes(f))].slice(0,3);return q.length?box("מה טעמתם היום?","בוחרים מאכל ולוחצים שמירה. אפשר לרשום גם טעימה מאתמול.",`<div class="frow">${q.map(f=>`<button type="button" data-food="${f.id}">${dot(f)}<span>${esc(f.n)}</span></button>`).join("")}</div>`):''}
+  return ''}
+ if(ask)return box("לתזכר אתכם לרשום?",(new Set(S.logs.map(l=>l.d)).size<=1?"תזכורת אחת מחר, ואחר כך רק אם עברו כמה ימים בלי רישום.":"רק אם עברו כמה ימים בלי רישום.")+" אפשר לכבות בכל רגע בפרופיל התינוק.",yes);
+ if(T&&T.gated&&!T.full&&!FAM&&n>=3&&(tab==="home"||tab==="foods")){
+  const L=T.limit||15,left=Math.max(0,L-n),lv=!left?L:n>=10?10:3;
+  if(+(lsG("tr-offer-no")||0)<lv){
+   const lt=left?`בגרסה החינמית ${left===1?"נשאר עוד מאכל חדש אחד":"נשארו עוד "+left+" מאכלים חדשים"}. `:"הגעתם למספר המאכלים שבגרסה החינמית. ";
+   const btn=`<button class="btn" type="button" data-act="offer">מה יש בגרסה המלאה</button><button class="btn ghost" type="button" data-act="offer-no" data-lv="${lv}">אולי אחר כך</button>`;
+   return lv===3?box("רוצים תפריט מוכן לשבוע?","בגרסה המלאה יש תפריט שבועי עם רשימת קניות, רישום בלי הגבלה ומעקב אלרגנים. תשלום אחד, בלי מנוי. "+lt,btn)
+    :box(`כבר ${n} מאכלים${S.baby.name?" אצל "+esc(S.baby.name):""}`,lt+"בגרסה המלאה רושמים בלי הגבלה, עם מעקב אלרגנים, תפריט שבועי ושיתוף עם המשפחה. תשלום אחד, בלי מנוי.",btn)}}
+ return ''}
+function stepInfo(){if(S.sample)return null;const m=ageMonths();return {pr:!!S.baby.birth,yo:m!=null?gm(m)<6:null,lo:S.logs.length>0}}
+function nudgeInfo(){if(S.sample)return null;const L=S.logs.map(l=>l.d).sort(),m=ageMonths(),sd=startDay();return {name:S.baby.name||"",days:new Set(L).size,last:L.length?L[L.length-1]:null,start:!L.length&&m!=null&&gm(m)<6&&sd?sd.getTime():null}}
 function render(){
-  app.innerHTML=remind()+(tab==="meals"?vMeals():tab==="home"?vHome():tab==="foods"?vFoods():tab==="allergens"?vAllergens():vGuide());
+  app.innerHTML=remind()+boost()+(tab==="meals"?vMeals():tab==="home"?vHome():tab==="foods"?vFoods():tab==="allergens"?vAllergens():vGuide());
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));bar();$("#profileBtn").textContent=(S.others||[]).length&&!S.sample&&S.baby.name?S.baby.name:"פרופיל התינוק";
   const q=$("#q");if(q){q.addEventListener("input",e=>{query=e.target.value;const pos=e.target.selectionStart;render();const n=$("#q");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}})}
 }
 
 const PAIR={sweetpotato:['lentils','chicken','tahini'],pumpkin:['rice','lentils','yogurt'],zucchini:['egg','pasta','cottage'],carrot:['lentils','chicken','potato'],broccoli:['pasta','cheese','salmon'],cauliflower:['tahini','cheese','potato'],potato:['salmon','egg','peas'],peas:['rice','potato','chicken'],tomato:['egg','pasta','avocado'],cucumber:['yogurt','tahini','cottage'],avocado:['egg','bread','banana'],corn:['chicken','potato','rice'],banana:['oats','yogurt','peanutbutter'],pear:['oats','yogurt','cottage'],apple:['oats','yogurt','sweetpotato'],peach:['yogurt','oats','cottage'],mango:['yogurt','rice','avocado'],watermelon:['cottage','cucumber','strawberry'],grapes:['cottage','yogurt','banana'],strawberry:['yogurt','oats','banana'],blueberry:['oats','yogurt','banana'],dates:['tahini','oats','banana'],clementine:['yogurt','avocado','banana'],kiwi:['yogurt','banana','strawberry'],rice:['lentils','chicken','pumpkin'],oats:['banana','tahini','apple'],bread:['avocado','hummus','cottage'],pasta:['tomato','broccoli','cheese'],ptitim:['chicken','zucchini','tomato'],couscous:['pumpkin','hummus','carrot'],egg:['avocado','tomato','zucchini'],chicken:['sweetpotato','rice','carrot'],beef:['potato','tomato','rice'],salmon:['potato','broccoli','avocado'],lentils:['rice','carrot','sweetpotato'],hummus:['bread','tahini','cucumber'],tofu:['rice','broccoli','avocado'],yogurt:['banana','strawberry','oats'],cottage:['bread','cucumber','tomato'],cheese:['bread','pasta','egg'],cowmilk:['oats','banana'],bamba:['yogurt','banana','oats'],peanutbutter:['banana','bread','oats'],tahini:['dates','cauliflower','sweetpotato'],nuts:['oats','yogurt','banana'],honey:['yogurt','oats']};
-function pairs(f){const p=(PAIR[f.id]||[]).map(id=>F.find(x=>x.id===id)).filter(Boolean);if(!p.length)return '';const t=triedSet();return `<div class='pairs'><b>משתלב טוב עם</b><div class='pair-row'>${p.map(x=>`<button type='button' data-food='${x.id}'>${dot(x)}<span>${esc(x.n)}</span>${t.has(x.id)?'':`<em>עוד לא טעמנו</em>`}</button>`).join('')}</div><p class='note' style='margin:0'>כדאי לשלב רק עם מאכל שהתינוק כבר טעם, ובמיוחד כשאחד מהם אלרגן. כך אם תופיע תגובה, יודעים ממה.</p></div>`}
+function pairs(f){const am=ageMonths();if(am!=null&&gm(am)<f.from)return '';const p=(PAIR[f.id]||[]).map(id=>F.find(x=>x.id===id)).filter(Boolean);if(!p.length)return '';const t=triedSet();return `<div class='pairs'><b>משתלב טוב עם</b><div class='pair-row'>${p.map(x=>`<button type='button' data-food='${x.id}'>${dot(x)}<span>${esc(x.n)}</span>${t.has(x.id)?'':`<em>עוד לא טעמנו</em>`}</button>`).join('')}</div><p class='note' style='margin:0'>כדאי לשלב רק עם מאכל שהתינוק כבר טעם, ובמיוחד כשאחד מהם אלרגן. כך אם תופיע תגובה, יודעים ממה.</p></div>`}
 const IRON=new Set(['beef','chicken','lentils','hummus','tofu','tahini']);
 const NUT={sweetpotato:'ויטמין A וסיבים',pumpkin:'ויטמין A',zucchini:'ויטמין C ומים',carrot:'ויטמין A',broccoli:'ויטמין C, ויטמין K וסיבים',cauliflower:'ויטמין C',potato:'פחמימות ואשלגן',peas:'חלבון מהצומח וסיבים',tomato:'ויטמין C',cucumber:'בעיקר מים',avocado:'שומן בריא',corn:'פחמימות וסיבים',banana:'אשלגן ופחמימות',pear:'סיבים',apple:'סיבים',peach:'ויטמין C',mango:'ויטמין A וויטמין C',watermelon:'בעיקר מים',grapes:'פחמימות',strawberry:'ויטמין C',blueberry:'נוגדי חמצון וסיבים',dates:'סיבים וסוכר טבעי',clementine:'ויטמין C',kiwi:'ויטמין C',rice:'פחמימות',oats:'סיבים ופחמימות',bread:'פחמימות',pasta:'פחמימות',ptitim:'פחמימות',couscous:'פחמימות',egg:'חלבון, ברזל וכולין',chicken:'חלבון, ברזל ואבץ',beef:'חלבון, ברזל ואבץ',salmon:'חלבון ואומגה 3',lentils:'חלבון מהצומח, ברזל וסיבים',hummus:'חלבון מהצומח, ברזל וסיבים',tofu:'חלבון מהצומח, ברזל וסידן',yogurt:'חלבון וסידן',cottage:'חלבון וסידן',cheese:'חלבון וסידן, וגם מלח',cowmilk:'חלבון וסידן',bamba:'בוטנים, וגם מלח',peanutbutter:'שומן בריא וחלבון',tahini:'סידן, ברזל ושומן בריא',nuts:'שומן בריא וחלבון',honey:'סוכר',hotdog:'מעובד, עם הרבה מלח'};
 function ratings(f){const al=(f.al||[]).length,ir=IRON.has(f.id);return `<div class='rate'><div class='${f.choke===2?'hi':f.choke===1?'mid':''}'><em>סכנת חנק</em><b>${['נמוכה','בינונית','גבוהה'][f.choke]}</b></div><div class='${al&&!alMinor(f)?'hi':al?'mid':''}'><em>אלרגן נפוץ</em><b>${al?(alMinor(f)?'רגיש לחלק':'כן'):'לא'}</b></div><div class='${ir?'good':''}'><em>ברזל</em><b>${ir?'עשיר':'מעט'}</b></div></div>${NUT[f.id]?`<p class='note' style='margin:0'>מה יש בו: ${NUT[f.id]}</p>`:''}${PROC.has(f.id)?`<p class='note' style='margin:0'>במוצר קנוי בודקים ברכיבים אם יש אלרגנים שעוד לא הוכנסו.</p>`:''}`}
@@ -950,7 +977,25 @@ function comboHtml(i){const c=COMBO[i];if(!c)return '';return `<b class='sub'>${
 function vCourse(){const m=ageMonths(),cur=curStage(m);if(openStage==null)openStage=cur;const C=S.course||{};
  return `<section class='card course'><h3 style='font-size:1.25rem'>הדרכה</h3><p style='margin:0;color:var(--muted)'>צעד אחר צעד, מהביס הראשון ועד אוכל משפחתי. מסמנים מה שכבר עשיתם.</p>${COURSE.map((c,i)=>{const done=c.todo.filter(x=>C[ckey(i,x)]).length,open=openStage===i;return `<div class='stg${i===cur?' now':''}'><button type='button' class='stg-h' data-stage='${i}' aria-expanded='${open}'><span class='num'>${i+1}</span><span class='t'><b>${c.t}</b><span>${c.age}${i===cur?' · השלב שלכם':''}</span></span><span class='cnt'>${done}/${c.todo.length}</span></button>${open?`<div class='stg-b'><p>${c.intro}</p>${c.todo.map(x=>{const k=ckey(i,x);return `<button type='button' class='chk${C[k]?' on':''}' data-chk='${k}' aria-pressed='${!!C[k]}'><i></i><span>${x}</span></button>`}).join('')}${c.foods?`<b class='sub'>${c.ft}</b><div class='frow'>${c.foods.map((id,k)=>{const f=fOf(id);return `<button type='button' data-food='${id}'>${dot(f)}<span>${c.days?`יום ${k+1}: `:''}${f.n}</span></button>`}).join('')}</div>`:''}${c.note?`<p class='note'>${c.note}</p>`:''}${comboHtml(i)}${c.foods2?`<b class='sub'>${c.ft2}</b><div class='frow'>${c.foods2.map((id,k)=>gday(id,k+1+c.off2)).join('')}</div><p class='note'>${c.note2}</p>`:''}${(c.weeks||[]).map(w=>`<b class='sub'>${w.t}</b><div class='frow'>${w.foods.map((id,k)=>gday(id,k+1+w.off)).join('')}</div><p class='note'>${w.note}</p>`).join('')}</div>`:''}</div>`}).join('')}</section>
  <section class='card'><h3 style='font-size:1.15rem;margin-bottom:8px'>השתנקות או חנק?</h3><div class='two'><div class='box tip'><b>השתנקות</b><br>רועשת: שיעול, קולות, פנים אדומות. התינוק מוציא את האוכל בעצמו. נשארים רגועים ולא מכניסים אצבע לפה.</div><div class='box no'><b>חנק</b><br>שקט: התינוק לא מצליח לבכות, להשתעל או לנשום, והצבע שלו משתנה. פועלים מיד ומתקשרים למד״א, 101.</div></div><p class='note' style='margin:10px 0 0'>כדאי לעבור קורס עזרה ראשונה לתינוקות לפני שמתחילים.</p></section>`}
-function vPrice(){if(window.TR&&TR.gated)return TR.priceCard(F.length,RECIPES.length);return `<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>70 ₪ · תשלום חד-פעמי</span></div><ul class='clean'><li><b>בחינם:</b> כל ${F.length} המאכלים, איך להגיש בכל גיל, ההדרכה, אהובים ורישום של עד 15 מאכלים.</li><li><b>בגרסה המלאה:</b> יומן הטעימות, תוכנית האלרגנים, המסלול השבועי והמתכונים.</li><li>בלי מנוי ובלי חיובים חוזרים.</li></ul><button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button><button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button><p class='note' style='margin:0'>הדגמה בלבד. באב-טיפוס הזה הכול פתוח, ואין חיוב.</p></section>`}
+/* פתיח: איך מתחילים, צעד אחד בכל מסך. מקור: משרד הבריאות (מזונות משלימים, מניעת חנק באכילה) */
+const SI=x=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}</svg>`;
+const START=[
+{t:'מתי מתחילים?',pic:SI('<circle cx="24" cy="12" r="7"/><path d="M21.5 11h.01M26.5 11h.01M22 14.5q2 1.6 4 0"/><path d="M17 31v-5q0-5 7-5t7 5v5"/><path d="M10 31h28M14 31l-4 13M34 31l4 13M13 38h22"/>'),l:['בסביבות גיל 6 חודשים.','התינוק מחזיק את הראש יציב.','התינוק יושב עם תמיכה.','האוכל שלכם מעניין אותו, והוא מושיט אליו יד.'],n:'לא חייבים להתחיל בדיוק ביום מסוים. מחכים לסימנים.'},
+{t:'מה מכינים?',pic:SI('<path d="M7 24h34q-1 15-17 15T7 24z"/><path d="M12 24q2-6 7-4 3-6 8-2 6-3 9 6"/><path d="M19 13q-2-2 0-4M26 12q-2-2 0-4"/>'),l:['בוחרים ירק אחד. למשל קישוא.','שוטפים, חותכים ומאדים עד שהוא רך מאוד.','מועכים או טוחנים עד שאין גושים.','מחכים שיתקרר, וטועמים לבד לבדוק שלא חם.'],n:'יבש מדי? מוסיפים מעט ממי הבישול. בלי מלח ובלי סוכר.'},
+{t:'איך נותנים?',pic:SI('<path d="M6 30h22"/><ellipse cx="35" cy="30" rx="8" ry="5"/><path d="M31 27q4-5 8 0"/><path d="M24 8v8M20 12h8"/>'),l:['בוחרים שעה שהתינוק ערני, ולא רעב מאוד.','מושיבים אותו זקוף בכיסא אוכל, ויושבים מולו.','מקרבים כפית עם קצת אוכל ומחכים שיפתח את הפה.','כפית או שתיים מספיקות ליום הראשון.'],n:'אפשר לתת לו כפית ביד. מתלכלכים, וזה בסדר גמור.'},
+{t:'איך יודעים שמספיק?',pic:SI('<circle cx="24" cy="24" r="16"/><path d="M17 20h.01M27 20h.01"/><path d="M17 30h9"/><path d="M44 19q3 5 0 10"/>'),l:['התינוק סוגר את הפה.','התינוק מפנה את הראש הצידה.','התינוק דוחף את הכפית.','אז מפסיקים. לא מכריחים.'],n:'ירק או עשה פרצוף? זה רגיל. מנסים שוב ביום אחר. החלב נשאר האוכל העיקרי.'},
+{t:'ומה מחר?',pic:SI('<rect x="7" y="10" width="34" height="31" rx="5"/><path d="M7 19h34M16 6v8M32 6v8"/><path d="M16 30l5 5 11-10"/>'),l:['כל יום ירק חדש אחד.','ממשיכים לתת גם ירקות שהתינוק כבר טעם.','אחרי כשבוע אפשר להוסיף פירות.','אלרגנים: אחד בכל פעם. אתם בוחרים במה להתחיל.'],n:'זו הצעה, לא חובה. אפשר ללכת בקצב שלכם.'},
+{t:'מה אסור?',no:1,pic:SI('<circle cx="24" cy="24" r="17"/><path d="M12 12l24 24"/>'),l:['דבש אסור עד גיל שנה.','חלב פרה לשתייה אסור עד גיל שנה.','אגוזים שלמים, ענבים שלמים וחתיכות קשות: סכנת חנק.','לא משאירים תינוק לבד עם אוכל. אף פעם.'],n:'משתעל ומשמיע קולות? זו השתנקות, נשארים לידו. שקט ולא מצליח לנשום? זה חנק: פועלים מיד ומתקשרים 101.'}];
+let stp=0;
+function openStart(i){stp=Math.max(0,Math.min(i,START.length));const N=START.length,m=ageMonths(),young=m!=null&&gm(m)<6,end=stp===N,c=START[stp];
+ const veg=['zucchini','sweetpotato','pumpkin'].map(id=>fOf(id)).filter(Boolean);
+ const body=!end?`<div class="st-pic${c.no?' no':''}">${c.pic}</div><h2 id="st-t" tabindex="-1">${c.t}</h2><ol class="${c.no?'no-l':''}">${c.l.map((x,k)=>`<li><i>${c.no?'×':k+1}</i><span>${x}</span></li>`).join('')}</ol><p class="box tip" style="margin:0">${c.n}</p>`
+ :young?`<div class="st-pic">${START[4].pic}</div><h2 id="st-t" tabindex="-1">זהו, אתם יודעים איך מתחילים</h2><p style="margin:0;text-align:center">עוד לא הגיע הזמן. בינתיים רק חלב. נתחיל בסביבות גיל 6 חודשים, וההסבר מחכה לכם בלשונית ההדרכה.</p>`
+ :`<div class="st-pic">${START[1].pic}</div><h2 id="st-t" tabindex="-1">מוכנים לטעימה הראשונה?</h2><p style="margin:0;text-align:center">בוחרים ירק אחד. אחרי שטעמתם, לוחצים "שמירה".</p><div class="frow">${veg.map(f=>`<button type="button" data-food="${f.id}">${dot(f)}<span>${esc(f.n)}</span></button>`).join('')}</div>`;
+ layer.innerHTML=`<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st-t"><div class="in st"><div class="sheet-head"><div class="st-dots" role="img" aria-label="${end?'סיום':`צעד ${stp+1} מתוך ${N}`}">${START.map((x,k)=>`<i class="${k<=stp?'on':''}"></i>`).join('')}</div><button class="link" type="button" data-close>${end?'סגירה':'דילוג'}</button></div>${body}${end||c.no?`<p class="note" style="margin:0">מידע כללי לפי משרד הבריאות. לא מחליף ייעוץ רפואי.</p>`:''}<div class="st-nav">${stp?`<button class="btn ghost" type="button" data-start="${stp-1}">חזרה</button>`:''}${end?(young?`<button class="btn" type="button" data-close>הבנתי</button>`:`<button class="btn" type="button" data-go="foods">לכל המאכלים</button>`):`<button class="btn" type="button" data-start="${stp+1}">הבנתי, הלאה</button>`}</div></div></div>`;
+ const h=layer.querySelector('#st-t');if(h)h.focus({preventScroll:true})}
+function vStart(){return `<section class="card boost"><h3>איך מתחילים?</h3><p>הסבר פשוט, צעד אחר צעד: מה מכינים, איך נותנים ומה אסור.</p><div class="boost-b"><button class="btn" type="button" data-start="0">להסבר</button></div></section>`}
+function vPrice(){if(window.TR&&TR.gated)return TR.priceCard(F.length,RECIPES.length);return `<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>70 ₪ · תשלום חד-פעמי</span></div><ul class='clean'><li><b>בחינם:</b> כל ${F.length} המאכלים, איך להגיש בכל גיל, ההדרכה, אהובים ורישום של עד 8 מאכלים.</li><li><b>בגרסה המלאה:</b> יומן הטעימות, תוכנית האלרגנים, המסלול השבועי והמתכונים.</li><li>בלי מנוי ובלי חיובים חוזרים.</li></ul><button class='btn' type='button' data-act='buy'>לפתיחת הגרסה המלאה</button><button class='btn ghost' type='button' data-act='restore'>שחזור רכישה</button><p class='note' style='margin:0'>הדגמה בלבד. באב-טיפוס הזה הכול פתוח, ואין חיוב.</p></section>`}
 function alDue(){if(S.sample)return null;const today=dnum(iso(new Date())),cont=[],keep=[];
  ALLERGENS.forEach(a=>{if(hadReaction(a.id))return;const d=alDays(a.id);if(!d.length)return;const last=dnum(d[d.length-1]);if(d.length<3){if(last===today)cont.push({n:a.n,c:d.length})}else keep.push({n:a.n,ago:today-last})});
  return {name:S.baby.name||"",cont,keep}}
@@ -1037,14 +1082,15 @@ function openProfile(){
       <label for="pf-birth">תאריך לידה<input id="pf-birth" type="date" required value="${S.sample||newKid?"":esc(S.baby.birth||"")}" max="${iso(new Date())}"></label>
       <label for="pf-early" style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;font-weight:500"><input id="pf-early" type="checkbox" style="width:auto;margin-top:5px" ${!newKid&&!S.sample&&S.baby.early?"checked":""}> <span>מתחילים מגיל 4 חודשים, בהמלצת רופא/ת הילדים או טיפת חלב</span></label>
       <button class="btn" type="submit">${S.sample||!S.baby.birth?"להתחיל":"שמירה"}</button>
-      ${!S.sample&&!S.baby.birth&&!newKid?`<p class="note" style="margin:0">מכניסים את שם התינוק ותאריך הלידה, ומתחילים.</p>${famJoinUI()}`:S.sample?`<p class="note" style="margin:0">נתוני הדוגמה יימחקו ותתחילו רשימה ריקה. אחרי שמתחילים אפשר להוסיף גם ילדים נוספים.</p>${famJoinUI()}`:newKid?`<p class="note" style="margin:0">לכל ילד יש יומן, מסלול ורשימות משלו. עוברים ביניהם דרך הפרופיל.</p>`:`${kidsUI()}${famUI()}${window.TR&&TR.native?`<label class="chk" for="remind-on"><input type="checkbox" id="remind-on" ${localStorage.getItem("tr-remind")==="0"?"":"checked"}> תזכורות לאלרגנים (להמשיך את 3 הימים, ולתת שוב אלרגן שהוכנס)</label>`:""}<button class="btn ghost" type="button" data-act="reset">מחיקת כל הטעימות</button><div id="confirm" hidden class="box no"><b>למחוק את כל הטעימות?</b> אי אפשר לשחזר אותן. <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="background:var(--danger)" type="button" data-act="reset-yes">מחיקה</button><button class="btn ghost" type="button" data-act="reset-no">ביטול</button></div></div>`}
+      ${!S.sample&&!S.baby.birth&&!newKid?`<p class="note" style="margin:0">מכניסים את שם התינוק ותאריך הלידה, ומתחילים.</p>${famJoinUI()}`:S.sample?`<p class="note" style="margin:0">נתוני הדוגמה יימחקו ותתחילו רשימה ריקה. אחרי שמתחילים אפשר להוסיף גם ילדים נוספים.</p>${famJoinUI()}`:newKid?`<p class="note" style="margin:0">לכל ילד יש יומן, מסלול ורשימות משלו. עוברים ביניהם דרך הפרופיל.</p>`:`${kidsUI()}${famUI()}${window.TR&&TR.native?`<label class="chk" for="remind-on"><input type="checkbox" id="remind-on" ${localStorage.getItem("tr-remind")==="0"?"":"checked"}> תזכורות לאלרגנים (להמשיך את 3 הימים, ולתת שוב אלרגן שהוכנס)</label><label class="chk" for="nudge-on"><input type="checkbox" id="nudge-on" ${lsG("tr-nudge")==="1"?"checked":""}> תזכורת לרשום טעימות, כשעברו כמה ימים בלי רישום</label>`:""}<button class="btn ghost" type="button" data-act="reset">מחיקת כל הטעימות</button><div id="confirm" hidden class="box no"><b>למחוק את כל הטעימות?</b> אי אפשר לשחזר אותן. <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="background:var(--danger)" type="button" data-act="reset-yes">מחיקה</button><button class="btn ghost" type="button" data-act="reset-no">ביטול</button></div></div>`}
     </form>
   </div></div>`;
   const ro=$("#remind-on");if(ro)ro.addEventListener("change",()=>{const v=ro.checked?"1":"0";try{localStorage.setItem("tr-remind",v)}catch(e){}if(window.TR){TR.persist("tr-remind",v);TR.remind&&TR.remind()}toast(ro.checked?"התזכורות פעילות":"התזכורות כבויות")});
+  const no=$("#nudge-on");if(no)no.addEventListener("change",()=>{lsS("tr-nudge",no.checked?"1":"0");if(!no.checked){TR.remind&&TR.remind();toast("התזכורות כבויות");return}TR.nudge&&TR.nudge(ok=>{if(ok)toast("התזכורות פעילות");else{lsS("tr-nudge","0");no.checked=false;toast("כדי לקבל תזכורות, מאשרים התראות בהגדרות הטלפון")}})});
   $("#pf").addEventListener("submit",e=>{e.preventDefault();
-    const name=$("#pf-name").value.trim(),birth=$("#pf-birth").value,early=$("#pf-early").checked;
+    const name=$("#pf-name").value.trim(),birth=$("#pf-birth").value,early=$("#pf-early").checked,first=!newKid&&(S.sample||!S.baby.birth)&&!S.logs.length;
     if(S.sample)S={sample:false,ack:true,baby:{name,birth,early},logs:[],custom:S.custom};else if(newKid){const cur={};KF.forEach(k=>{cur[k]=S[k]});(S.others=S.others||[]).push(cur);S.baby={name,birth,early};S.logs=[];S.course={};S.courseV2=true;S.fav=[];S.want=[];calDay=null;calOff=0}else S.baby={name,birth,early};newKid=false;
-    save();closeSheet();openStage=null;tab="guide";render();toast("נשמר");});
+    save();closeSheet();openStage=null;tab="guide";render();const am=ageMonths();if(first&&am<9)openStart(0);else toast("נשמר");});
 }
 /* שיתוף משפחתי: היומן נשמר גם בשרת לפי קוד משפחה, וכל הטלפונים עם הקוד רואים ומעדכנים אותו */
 const SBU="https://vlchziwzxoaltnbbhxro.supabase.co",SBK="sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr";
@@ -1097,7 +1143,7 @@ function famAct(a,t){
  return false}
 
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-tab],[data-go],[data-food],[data-filter],[data-close],[data-react],[data-act],[data-day],[data-recipe],[data-stage],[data-chk],[data-cal],[data-del],[data-mark],[data-mr],[data-rf],[data-kid],[data-meal],[data-mealdel]");
+  const t=e.target.closest("[data-tab],[data-go],[data-food],[data-filter],[data-close],[data-react],[data-act],[data-day],[data-recipe],[data-stage],[data-chk],[data-cal],[data-del],[data-mark],[data-mr],[data-rf],[data-kid],[data-meal],[data-mealdel],[data-start]");
   if(!t)return;if(window.TR&&TR.blocked(t)){TR.paywall();return}
   if(t.dataset.rf){rf=t.dataset.rf;render();return}
   if(t.dataset.kid){switchKid(+t.dataset.kid);closeSheet();tab="home";render();window.scrollTo(0,0);toast("היומן של "+(S.baby.name||"הילד/ה"));return}
@@ -1112,6 +1158,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.recipe){openRecipe(t.dataset.recipe);return}
   if(t.dataset.meal){const m=(S.meals||[]).find(x=>x.id===t.dataset.meal);if(!m)return;const ids=m.ids.filter(id=>fOf(id));if(!ids.length){toast("המאכלים בארוחה הזאת כבר לא קיימים");return}sel.clear();ids.forEach(id=>sel.add(id));openMulti();return}
   if(t.dataset.mealdel){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="למחוק?";t.classList.add("sure");return}S.meals=(S.meals||[]).filter(x=>x.id!==t.dataset.mealdel);save();render();toast("הארוחה נמחקה");return}
+  if(t.dataset.start){openStart(+t.dataset.start);return}
   if(t.dataset.stage){const i=+t.dataset.stage;openStage=openStage===i?-1:i;render();return}
   if(t.dataset.chk){S.course=S.course||{};S.course[t.dataset.chk]=!S.course[t.dataset.chk];save();render();return}
   if(t.hasAttribute("data-close")){closeSheet();return}
@@ -1119,6 +1166,9 @@ document.addEventListener("click",e=>{
   const a=t.dataset.act;if(a&&a.startsWith("fam-")&&famAct(a,t))return;if(a&&a.startsWith("plan-")&&planAct(a,t))return;
   if(a==="cadd"){openCustom();return}
   if(a==="cdel"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="למחוק את המאכל ואת הטעימות שלו?";t.classList.add("sure");return}const id=pick,i=F.findIndex(f=>f.id===id);if(i>=0&&F[i].custom){F.splice(i,1);S.custom=(S.custom||[]).filter(c=>c.id!==id);S.logs=S.logs.filter(l=>l.f!==id);["fav","want"].forEach(k=>{if(S[k])S[k]=S[k].filter(x=>x!==id)});save()}closeSheet();render();toast("המאכל נמחק");return}
+  if(a==="nudge-on"||a==="nudge-off"){lsS("tr-nudge",a==="nudge-on"?"1":"0");render();if(a==="nudge-on"&&window.TR&&TR.nudge)TR.nudge(ok=>{if(ok)toast("נזכיר לכם");else{lsS("tr-nudge","0");toast("כדי לקבל תזכורות, מאשרים התראות בהגדרות הטלפון")}});return}
+  if(a==="offer"){if(window.TR&&TR.paywall){TR.why="offer";TR.paywall()}return}
+  if(a==="offer-no"){lsS("tr-offer-no",t.dataset.lv);render();return}
   if(a==="report"){openReport();return}
   if(a==="copy"){const ta=$("#rep"),no=()=>{ta.focus();ta.select();toast("סמנו והעתיקו את הטקסט")};try{navigator.clipboard.writeText(ta.value).then(()=>toast("הסיכום הועתק"),no)}catch(e){no()}return}
   if(a==="kid-add"){newKid=true;openProfile();return}
@@ -1144,9 +1194,19 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&layer.innerHTML&&S.ack)closeSheet()});
 $("#profileBtn").addEventListener("click",openProfile);
 famSync();
-window.__tr={alDue:()=>alDue(),render:()=>render(),toast:m=>toast(m),closeSheet:()=>closeSheet(),recipes:()=>RECIPES.map(r=>r.id),newFoods:a=>{if(S.sample)return 0;const t=triedSet(),ids=a==="log"?[pick]:[...sel];return {tried:t.size,add:ids.filter(i=>i&&!t.has(i)).length}}};
+window.__tr={alDue:()=>alDue(),nudge:()=>nudgeInfo(),steps:()=>stepInfo(),render:()=>render(),toast:m=>toast(m),closeSheet:()=>closeSheet(),recipes:()=>RECIPES.map(r=>r.id),newFoods:a=>{if(S.sample)return 0;const t=triedSet(),ids=a==="log"?[pick]:[...sel];return {tried:t.size,add:ids.filter(i=>i&&!t.has(i)).length}}};
 render();if(!S.ack)openDisclaimer();
 })();
 </script>
 
+<script>/* Android: invite web users to the Google Play test (shown until closed or joined) */
+(function(){try{if(!/Android/i.test(navigator.userAgent))return;if(localStorage.getItem("trPlayAsk2")==="done")return;/* new and returning users; waits until no sheet (e.g. the first-run disclaimer) is open */
+var go=function(){var d=document.createElement("div");d.id="playAsk";d.setAttribute("role","dialog");d.setAttribute("aria-label","טעימה ראשונה ב-Google Play");
+d.style.cssText="position:fixed;inset:auto 12px 86px 12px;z-index:9999;background:#FAF6EE;border:1px solid #E0D6C3;border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);direction:rtl;font-size:15px;line-height:1.5;color:#2E2A22;max-width:480px;margin:0 auto";
+d.innerHTML='<button type="button" aria-label="סגירה" style="position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;color:#6E6556;cursor:pointer;padding:4px 8px">×</button><b style="font-size:17px;display:block;margin-bottom:4px">טעימה ראשונה מגיעה ל-Google Play 🎉</b>רוצה את האפליקציה בחנות של אנדרואיד? הירשמי כבודקת ותקבלי קישור להורדה.<a href="../android.html" style="display:block;text-align:center;margin-top:12px;background:#5E7A3A;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px">אני רוצה להצטרף</a>';
+var close=function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}d.remove()};
+d.querySelector("button").onclick=close;d.querySelector("a").addEventListener("click",function(){try{localStorage.setItem("trPlayAsk2","done")}catch(e){}});
+document.body.appendChild(d)};
+var ready=function(){if(document.querySelector(".scrim,.sheet")){setTimeout(ready,1200);return}setTimeout(go,2500)};
+if(document.readyState==="loading")addEventListener("DOMContentLoaded",function(){setTimeout(ready,1500)});else setTimeout(ready,1500)}catch(e){}})();</script>
 </body></html>
