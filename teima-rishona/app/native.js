@@ -14,9 +14,11 @@
   var STORE = ANDROID ? 'Google Play' : 'Apple';
   var STORE_ACCOUNT = ANDROID ? 'חשבון Google' : 'Apple ID';
   var SUPPORT = 'https://mayy19999-wq.github.io/teimot-tinokot/teima-rishona/support.html';
-  // Supabase: anonymous counts and the shared family journal (same project as פיהוק)
+  // web: full version by Bit payment, approved by the admin (Supabase, same project as פיהוק)
   var SB_URL = 'https://vlchziwzxoaltnbbhxro.supabase.co';
   var SB_KEY = 'sb_publishable_bLO-BApExp5HAQ8kcZdu4g_EgU7-BQr';
+  var WEB_PRICE = '50 ₪';
+  var BIT_PHONE = '053-828-6846';
   function webId() {
     var id = null;
     try { id = localStorage.getItem('trDev'); } catch (e) {}
@@ -192,9 +194,12 @@
           "<p style='margin:0'>תודה! כל האפשרויות באפליקציה פתוחות לך.</p></section>";
       }
       if (WEB) {
-        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>באפליקציה</span></div>" +
-          "<ul class='clean'><li><b>כאן בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
-          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, תפריט שבועי, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li></ul>" + webPay() + "</section>";
+        return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + WEB_PRICE + " · תשלום חד-פעמי</span></div>" +
+          "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
+          "<li><b>בגרסה המלאה:</b> רישום בלי הגבלה, כל " + nRecipes + " המתכונים, תפריט שבועי, ארוחות שמורות, סיכום לרופא, יותר מילד אחד ושיתוף עם המשפחה.</li>" +
+          "<li>תשלום אחד בביט, בלי מנוי.</li></ul>" +
+          (TR.claim === 'pending' ? "<p class='note' style='margin:0'>הבקשה שלך התקבלה. אחרי אישור התשלום הגרסה המלאה תיפתח כאן אוטומטית.</p>" :
+          "<button class='btn' type='button' data-tr='paywall'>לפתיחת הגרסה המלאה</button>") + "</section>";
       }
       return "<section class='card plan'><div class='sec-title'><h3>הגרסה המלאה</h3><span class='tag done'>" + esc(TR.price) + " · תשלום חד-פעמי</span></div>" +
         "<ul class='clean'><li><b>בחינם:</b> כל " + nFoods + " המאכלים, איך להגיש בכל גיל, ההדרכה, " + FREE_RECIPES.length + " מתכונים, אהובים ורשימת רוצים לנסות, ורישום של עד " + FREE_FOODS + " מאכלים.</li>" +
@@ -303,10 +308,28 @@
     } catch (e) {}
   }
 
-  // the full version is bought only in the store apps (Bit payment was removed on Dec 29, 2026)
   function webPay() {
-    return "<p style='margin:0'><b>את הגרסה המלאה פותחים באפליקציה.</b> באנדרואיד האפליקציה בבדיקה ועוד לא פתוחה לכולם. באייפון היא כבר בחנות.</p>" +
-      "<a class='btn' style='text-align:center;text-decoration:none' href='https://apps.apple.com/il/app/id6840099854' target='_blank' rel='noopener'>לאפליקציה באייפון</a>";
+    if (TR.claim === 'pending') {
+      return "<div class='box tip'><b>הבקשה התקבלה.</b> אחרי שנאשר את התשלום, הגרסה המלאה תיפתח כאן אוטומטית. אפשר לסגור ולהמשיך להשתמש באפליקציה.</div>" +
+        "<button class='btn ghost' type='button' data-tr-close>סגירה</button>";
+    }
+    return "<p style='margin:0'><b>" + WEB_PRICE + ", תשלום חד-פעמי בביט.</b></p>" +
+      "<ol class='clean'><li>משלמים " + WEB_PRICE + " בביט למספר <b dir='ltr' style='unicode-bidi:isolate'>" + BIT_PHONE + "</b> " +
+      "<button class='btn ghost' type='button' data-tr='copy' style='padding:2px 6px;display:inline'>העתקת המספר</button></li>" +
+      "<li>כותבים כאן את השם שמופיע בתשלום בביט, ולוחצים \"שילמתי\".</li>" +
+      "<li>אחרי אישור התשלום, הגרסה המלאה נפתחת בטלפון הזה.</li></ol>" +
+      (TR.claim === 'rejected' ? "<p class='note' style='margin:0;color:var(--danger,#A8322A)'>לא מצאנו תשלום שמתאים לבקשה הקודמת. אפשר לבדוק את השם ולשלוח שוב.</p>" : "") +
+      "<label class='when' for='tr-payer'>השם בתשלום בביט<input id='tr-payer' maxlength='60' autocomplete='name' placeholder='למשל: נועה כהן'></label>" +
+      "<button class='btn' type='button' data-tr='claim'>שילמתי</button>";
+  }
+  function webClaim() {
+    var inp = document.getElementById('tr-payer'), payer = inp ? inp.value.trim() : '';
+    if (payer.length < 2) { toast('כתבו את השם שמופיע בתשלום'); if (inp) inp.focus(); return; }
+    if (TR.busy) return; TR.busy = true;
+    sbRpc('teima_claim', { d: webId(), payer: payer })
+      .then(function (st) { TR.claim = st || 'pending'; if (st === 'approved') { webCheck(); return; } TR.paywall(); rerender(); toast('הבקשה נשלחה'); })
+      .catch(function () { toast('אין חיבור כרגע. נסו שוב בעוד רגע.'); })
+      .then(function () { TR.busy = false; });
   }
 
   document.addEventListener('click', function (e) {
@@ -316,6 +339,11 @@
     if (el.getAttribute('data-tr') === 'buy') TR.buy();
     if (el.getAttribute('data-tr') === 'restore') TR.restore();
     if (el.getAttribute('data-tr') === 'paywall') { TR.why = ''; TR.paywall(); }
+    if (el.getAttribute('data-tr') === 'claim') webClaim();
+    if (el.getAttribute('data-tr') === 'copy') {
+      var n = BIT_PHONE.replace(/-/g, '');
+      try { navigator.clipboard.writeText(n).then(function () { toast('המספר הועתק'); }, function () { toast(n); }); } catch (x) { toast(n); }
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePaywall(); });
   // Android back button: closes the open sheet first, otherwise sends the app to the background
